@@ -241,9 +241,10 @@ function afterRouteStart() {
     // register its pending save before anything does.
     installFlushTriggers();
     checkBackupReminder();
-    bus.on("data-changed", () => localFileBackup.scheduleSave(result => {
-        toast.show(`error.${result.code || "unexpected"}`);
-    }));
+    // Automatic folder writes are best-effort. Mobile browsers may not support
+    // the File System Access API or may revoke permission; normal data entry
+    // must remain silent and local in either case.
+    bus.on("data-changed", () => localFileBackup.scheduleSave());
     // Local-only mode: synchronization is intentionally disabled.
 }
 
