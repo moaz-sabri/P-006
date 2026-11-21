@@ -612,6 +612,9 @@ export const syncService = {
     },
 
     async setup() {
+        // Local-only mode. Do not register network listeners or timers.
+        return;
+        /*
         if (typeof window === "undefined") return;
         // Idempotent, and it has to be: setup() adds four listeners and a timer,
         // and calling it twice would leave a second interval running behind the
@@ -657,10 +660,11 @@ export const syncService = {
             authService.scheduleSessionRotation(() => this.rotateSession());
         }
         startSyncLoop();
+        */
     },
 
     async enqueue(type, id, op, data = null, at = null) {
-        return this.enqueueMany([{ type, id, op, data, at }]);
+        return;
     },
 
     /**
@@ -677,7 +681,7 @@ export const syncService = {
      * single-record form does.
      */
     async enqueueMany(entries) {
-        if (!Array.isArray(entries) || entries.length === 0) return;
+        return;
         const stamped = entries.map(e => ({
             key: `${e.type}:${e.id}`,
             type: e.type,

@@ -158,29 +158,7 @@ export const backupService = {
      * The backup embeds the encrypted master key (ek) + owner verifier, so it
      * can be restored on a brand-new device with only the password + owner code.
      */
-    async exportAll({ password = null, ownerCode = null } = {}) {
-        if (!password) return { ok: false, code: "password_required" };
-
-        let mk = authService.getMasterKey();
-        const hasEncryptedKey = !!(await cryptoService.getEncryptedKey())?.d;
-        let encryptedKey = null;
-
-        if (!hasEncryptedKey) {
-            const created = await authService.createSpace({ code: null, password });
-            if (!created.ok) return created;
-            mk = authService.getMasterKey();
-            encryptedKey = created.encryptedKey;
-        } else {
-            // Verify ownership: decrypting the stored encrypted key with the
-            // provided password. On failure we return before touching data.
-            mk = await authService.recoverWithPassword(password);
-            if (!mk) return { ok: false, code: "invalid_credentials" };
-            encryptedKey = await cryptoService.getEncryptedKey();
-        }
-
-        const owner = await resolveOwner(ownerCode);
-        if (!owner.ok) return owner;
-
+    async exportAll() {
         const rawData = await withTx([...BACKUP_STORES, "meta"], "readonly", async r => ({
             app: "task-timer",
             version: 1,
@@ -190,18 +168,9 @@ export const backupService = {
             ...(await readAllRecords(r)),
             settings: (await metaRepo(r.meta).get("settings"))?.value || {}
         }));
-
-        const encrypted = await cryptoService.encryptData(mk, rawData);
-        const payload = {
-            app: "task-timer",
-            v: 1,
-            d: encrypted,
-            ek: encryptedKey && encryptedKey.d ? { v: encryptedKey.v ?? 1, d: encryptedKey.d } : null,
-            owner: owner.verifier || null
-        };
-        const blob = new Blob([JSON.stringify(payload)], { type: "application/octet-stream" });
+        const blob = new Blob([JSON.stringify({ app: "task-timer-local", v: 2, data: rawData }, null, 2)], { type: "application/json" });
         await withTx(["meta"], "readwrite", r => metaRepo(r.meta).set("lastBackup", Date.now()));
-        return { ok: true, blob, filename: `task-timer-${new Date().toISOString().slice(0, 10)}.enc` };
+        return { ok: true, blob, filename: `pocket-local-${new Date().toISOString().slice(0, 10)}.json` };
     },
 
     /**
@@ -217,62 +186,15 @@ export const backupService = {
      * the import is refused when it does not match (files belong to one owner
      * and cannot be shared with different people).
      */
-    async parse(text, password, opts = {}) {
-        if (!password) throw new ImportError("password_required");
+    async parse(text) {
         if (new Blob([text]).size > MAX_IMPORT_BYTES) throw new ImportError("too_large");
         let obj;
         try { obj = JSON.parse(text); } catch { throw new ImportError("not_json"); }
-        if (!obj || typeof obj !== "object" || obj.app !== "task-timer" || !obj.d) {
+        if (!obj || typeof obj !== "object" || obj.app !== "task-timer-local" || !obj.data) {
             throw new ImportError("invalid_format");
         }
-
-        const localEnc = await cryptoService.getEncryptedKey();
-        let mk = null;
-        let usedFileKey = false;
-        if (localEnc && localEnc.d) {
-            try { mk = await cryptoService.decryptMasterKey(localEnc, password); } catch { mk = null; }
-        }
-        if (!mk && obj.ek && obj.ek.d) {
-            try { mk = await cryptoService.decryptMasterKey(obj.ek, password); usedFileKey = true; } catch { mk = null; }
-        }
-        if (!mk) throw new ImportError(localEnc && localEnc.d ? "invalid_credentials" : "no_encrypted_key");
-
-        // Owner secret code check (fixed per account; set once on first use).
-        // Verified here, persisted at the very end: everything between can still
-        // fail, and a device that had already bound itself to a file it could
-        // not read had no way back — every later export verified against a key
-        // the user had never chosen.
-        const fileOwner = obj.owner && typeof obj.owner === "object" ? obj.owner : null;
-        const ownerVerifier = fileOwner || (await authService.getOwnerVerifier()) || null;
-        let pendingOwnerVerifier = null;
-        if (ownerVerifier) {
-            let ownerCode = opts.ownerCode;
-            if (ownerCode == null && typeof opts.getOwnerCode === "function") {
-                ownerCode = await opts.getOwnerCode();
-                if (!ownerCode) throw new ImportError("cancelled");
-            }
-            if (!ownerCode) throw new ImportError("owner_code_required");
-            const ok = await authService.verifyOwnerCode(ownerCode, ownerVerifier);
-            if (!ok) throw new ImportError("owner_mismatch");
-            if (!(await authService.getOwnerVerifier())) pendingOwnerVerifier = ownerVerifier;
-        } else if (typeof opts.getOwnerCode === "function") {
-            // Legacy file without owner info: the first import sets it once.
-            // The owner secret number is required here too — cancel = abort.
-            const ownerCode = await opts.getOwnerCode();
-            if (!ownerCode) throw new ImportError("cancelled");
-            pendingOwnerVerifier = await cryptoService.createOwnerVerifier(ownerCode);
-        }
-
-        const rawData = await cryptoService.decryptData(mk, obj.d);
-        if (!rawData) throw new ImportError("decryption_failed");
+        const rawData = obj.data;
         assertImportShape(rawData);
-
-        // The payload is real and well-formed, so the file is genuinely the one
-        // this password opens. Now — and only now — does this device take it on.
-        if (usedFileKey && !(localEnc && localEnc.d)) {
-            await authService.openSpace({ code: null, password, getEncryptedKey: () => obj.ek });
-        }
-        if (pendingOwnerVerifier) await authService.storeOwnerVerifier(pendingOwnerVerifier);
 
         const data = {
             ...normalizeImport(rawData),

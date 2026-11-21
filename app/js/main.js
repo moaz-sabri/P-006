@@ -6,9 +6,6 @@ import { installFlushTriggers } from "./app/flush.js";
 import { wakeLock } from "./app/wake-lock.js";
 import { initLanguage, t } from "./i18n/i18n.js";
 import { readShareParams, stashShare, hasContent } from "./app/share-payload.js";
-import { shouldRunOnboarding } from "./app/first-run.js";
-import { runOnboarding } from "./ui/components/onboarding.js";
-import { hasEncryptionKeys } from "./services/crypto-service.js";
 import { home } from "./ui/pages/home.js";
 import { financePage } from "./ui/pages/finance.js";
 import { transactionsPage, newTransaction, transactionDetail } from "./ui/pages/finance-transactions.js";
@@ -21,12 +18,13 @@ import { reportsPage } from "./ui/pages/reports.js";
 import { morePage } from "./ui/pages/more.js";
 import { settingsPage } from "./ui/pages/settings.js";
 import { installPage } from "./ui/pages/install.js";
+import { helpPage } from "./ui/pages/help.js";
 import { notFound } from "./ui/pages/not-found.js";
 import { renderNav } from "./ui/components/nav.js";
 import { addButton } from "./ui/components/add-button.js";
 import { bus } from "./app/bus.js";
-import { syncService } from "./services/sync-service.js";
 import { checkBackupReminder } from "./services/backup-reminder.js";
+import { localFileBackup } from "./services/local-file-backup.js";
 import { toast } from "./ui/components/toast.js";
 import { errorView } from "./ui/components/ui.js";
 import { h } from "./ui/dom.js";
@@ -53,6 +51,7 @@ defineRoutes([
     { path: "/more", page: morePage },
     { path: "/settings", page: settingsPage },
     { path: "/settings/install", page: installPage },
+    { path: "/help", page: helpPage },
     { path: "/404", page: notFound }
 ]);
 
@@ -183,27 +182,46 @@ function setupServiceWorkerMessages() {
 // the question is asked AFTER the store has been read and never short-circuits
 // the router.
 async function startApp() {
-    const app = document.getElementById("app");
-    let firstRun = false;
-    try {
-        firstRun = await shouldRunOnboarding({
-            hasKeys: await hasEncryptionKeys(),
-            taskCount: 0
-        });
-    } catch (e) {
-        // A decision that cannot be made is a decision not to interrupt. The app
-        // works without the flow, and the alternative is a first-run screen on
-        // every launch because the flag could not be read.
-        console.warn("First-run check failed, starting without onboarding", e);
+    if (!(await localFileBackup.introSeen())) {
+        await showLocalBackupChoice();
     }
+    await router.start();
+    return true;
+}
 
-    if (!firstRun) {
-        await router.start();
-        return true;
-    }
-
-    runOnboarding(app, afterRouteStart);
-    return false;
+function showLocalBackupChoice() {
+    return new Promise(resolve => {
+        const app = document.getElementById("app");
+        const finish = async () => {
+            await localFileBackup.markIntroSeen();
+            resolve();
+        };
+        const choose = async () => {
+            try {
+                const result = await localFileBackup.chooseDirectory();
+                if (result.ok) await finish();
+            } catch (e) { if (e?.name !== "AbortError") console.warn("Backup folder setup failed", e); }
+        };
+        const restore = async () => {
+            try {
+                const result = await localFileBackup.restoreFromDirectory();
+                if (result.ok) await finish();
+            } catch (e) { if (e?.name !== "AbortError") console.warn("Backup restore failed", e); }
+        };
+        app.replaceChildren(h("div", { class: "page" },
+            h("div", { class: "card" },
+                h("h1", { class: "title" }, "حفظ بياناتك محليًا"),
+                h("p", { class: "muted" }, "بياناتك تبقى على هذا الجهاز. اختر مجلدًا ليُنشئ التطبيق ملف pocket-data.json ويحدّثه تلقائيًا بعد كل تغيير."),
+                h("p", { class: "muted small" }, "عند حذف الكاش أو بيانات الموقع، اختر المجلد نفسه لاستعادة كل البيانات."),
+                localFileBackup.supported()
+                    ? h("div", { class: "toolbar" },
+                        h("button", { class: "btn primary", type: "button", onClick: choose }, "اختيار مجلد الحفظ"),
+                        h("button", { class: "btn", type: "button", onClick: restore }, "استعادة من مجلد"),
+                        h("button", { class: "btn quiet", type: "button", onClick: finish }, "استخدام التخزين المحلي فقط"))
+                    : h("div", { class: "toolbar" }, h("button", { class: "btn primary", type: "button", onClick: finish }, "بدء الاستخدام"))
+            )
+        ));
+    });
 }
 
 // Everything that needs a mounted, routed app. Split out of boot() so the
@@ -223,7 +241,10 @@ function afterRouteStart() {
     // register its pending save before anything does.
     installFlushTriggers();
     checkBackupReminder();
-    syncService.setup();
+    bus.on("data-changed", () => localFileBackup.scheduleSave(result => {
+        toast.show(`error.${result.code || "unexpected"}`);
+    }));
+    // Local-only mode: synchronization is intentionally disabled.
 }
 
 async function boot() {

@@ -9,7 +9,7 @@
 export const DB_NAME = "task-timer";
 export const DB_VERSION = 10;
 export const APP_NAME = "Pocket";
-export const APP_VERSION = "1.3.0";
+export const APP_VERSION = "1.3.1";
 export const BACKUP_REMINDER_DAYS = 30;
 
 export const SYNC_META_KEY = "sync";

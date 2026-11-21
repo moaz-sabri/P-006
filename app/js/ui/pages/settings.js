@@ -4,9 +4,7 @@ import { APP_VERSION } from "../../config.js";
 import { router } from "../../app/router.js";
 import { store } from "../../app/store.js";
 import { backupService } from "../../services/backup-service.js";
-import { syncService } from "../../services/sync-service.js";
-import * as cryptoService from "../../services/crypto-service.js";
-import { authService } from "../../services/auth-service.js";
+import { localFileBackup } from "../../services/local-file-backup.js";
 import { haptics } from "../../app/haptics.js";
 import { notifications } from "../../app/notifications.js";
 import { wakeLock } from "../../app/wake-lock.js";
@@ -331,13 +329,7 @@ export const settingsPage = {
             icon: "download",
             onClick: async () => {
                 try {
-                    const isNew = !(await cryptoService.hasEncryptionKeys());
-                    const password = isNew ? await promptCreatePassword() : await promptExistingPassword();
-                    if (password == null) return; // cancelled
-                    const hasOwner = !!(await authService.getOwnerVerifier());
-                    const ownerCode = await promptOwnerCode({ isNew: !hasOwner });
-                    if (ownerCode == null) return; // cancelled
-                    const res = await backupService.exportAll({ password, ownerCode });
+                    const res = await backupService.exportAll();
                     if (!res.ok) { toast.show(`error.${res.code || "unexpected"}`); return; }
                     const a = document.createElement("a");
                     a.href = URL.createObjectURL(res.blob);
@@ -353,15 +345,7 @@ export const settingsPage = {
             const f = input.files?.[0];
             if (!f) return;
             try {
-                const hasKey = await cryptoService.hasEncryptionKeys();
-                const password = hasKey ? await promptExistingPassword(null, "import") : await promptCreatePassword({ hintKey: "settings.importPasswordHint" });
-                if (password == null) return; // cancelled
-                const parsed = await backupService.parse(await f.text(), password, {
-                    getOwnerCode: async () => {
-                        const hasOwner = !!(await authService.getOwnerVerifier());
-                        return promptOwnerCode({ isNew: !hasOwner });
-                    }
-                });
+                const parsed = await backupService.parse(await f.text());
                 if (await dialog.confirm("settings.importConfirm")) {
                     await backupService.importAll(parsed.data);
                     await store.refresh("all");
@@ -371,6 +355,35 @@ export const settingsPage = {
         });
 
         const importBtn = action({ label: t("settings.import"), icon: "upload", onClick: () => input.click() });
+        const restoreFolderBtn = action({
+            label: "استيراد من مجلد النسخ",
+            icon: "refresh",
+            onClick: async () => {
+                try {
+                    let result = await localFileBackup.restoreFromSavedDirectory();
+                    if (!result.ok) result = await localFileBackup.restoreFromDirectory();
+                    if (!result.ok) { toast.show(`error.${result.code || "unexpected"}`); return; }
+                    await store.refresh("all");
+                    toast.show("تمت استعادة البيانات من pocket-data.json");
+                    router.navigate("/");
+                } catch (e) {
+                    if (e?.name !== "AbortError") toast.show("تعذر العثور على pocket-data.json في المجلد المحدد");
+                }
+            }
+        });
+        const fileBackupBtn = action({
+            label: "اختيار/تحديث مجلد النسخ",
+            icon: "download",
+            onClick: async () => {
+                try {
+                    const saved = await localFileBackup.chooseDirectory();
+                    if (!saved.ok) toast.show(`error.${saved.code || "unexpected"}`);
+                    else toast.show("تم حفظ نسخة البيانات في ملف محلي");
+                } catch (e) {
+                    if (e?.name !== "AbortError") toast.show(`error.${e?.code || "unexpected"}`);
+                }
+            }
+        });
         const clear = action({
             label: t("settings.clearAll"),
             icon: "trash",
@@ -383,8 +396,8 @@ export const settingsPage = {
             }
         });
 
-        const syncStatusEl = h("p", { class: "muted", id: "sync-status" }, t("common.loading"));
-        const syncInputs = this.buildSyncSection();
+        const localOnlyNotice = h("p", { class: "muted small local-only-notice" },
+            "بياناتك لا تُرفع إلى خادم. بعد حذف الكاش استخدم «استيراد من مجلد النسخ» واختر نفس المجلد الذي يحتوي على pocket-data.json؛ اختيار ملف منفرد متاح كبديل.");
 
         root.append(page(
             pageHead({ title: t("nav.settings"), icon: "sliders" }),
@@ -409,18 +422,13 @@ export const settingsPage = {
                         if (!accepted) toast.show("settings.installDismissed");
                     }
                 })) : null,
-                toolbar(exportBtn, importBtn, clear),
-                input
+                toolbar(exportBtn, importBtn, restoreFolderBtn, fileBackupBtn, clear),
+                listRow({ icon: "info", title: "طريقة الاستخدام", subtitle: "شرح تسجيل الدخل والمصروفات والديون والنسخ المحلي.", href: "/help" }),
+                input,
+                localOnlyNotice
             ),
 
             buildDeviceSection(),
-
-            pageSection({
-                title: t("settings.syncTitle"),
-                icon: "cloud",
-                body: h("div", {}, ...syncInputs, syncStatusEl)
-            }),
-
 
             pageSection({
                 title: t("settings.persistence"),

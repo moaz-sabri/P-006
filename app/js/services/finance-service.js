@@ -476,15 +476,24 @@ export const financeService = {
             r => store.payments(r).get(id)
         );
         if (!current) throw new NotFoundError("debtPayment", id);
-        const { debt, payments } = await this.getDebt(current.debtId);
         const x = validateFinanceDebtPaymentInput({ ...current, ...patch }, at);
-        const next = { ...current, ...x, updatedAt: at };
         await withTx(["debts", "debtPayments"], "readwrite", async r => {
+            // Read both records again in the write transaction. A second tab may
+            // have deleted the debt/payment after the first read; without this
+            // guard IndexedDB would accept a detached payment and the UI would
+            // only surface a generic error later.
+            const stored = await store.payments(r).get(id);
+            if (!stored) throw new NotFoundError("debtPayment", id);
+            const debt = await store.debts(r).get(stored.debtId);
+            assertDebtExists(debt, stored.debtId);
+            const next = { ...stored, ...x, updatedAt: at };
             // Judged against the other payments only, so shrinking this
             // payment is allowed while still refusing to overpay the debt.
+            const payments = await store.payments(r).byDebt(stored.debtId);
             assertPaymentFits(debt, payments.filter(p => p.id !== id), x.amount);
             await store.payments(r).put(next);
         });
+        const next = { ...current, ...x, updatedAt: at };
         await syncService.enqueue(T_PAYMENT, id, "upsert", next);
         notify();
         return next;
@@ -494,7 +503,13 @@ export const financeService = {
         const at = now();
         const current = await withTx(["debtPayments"], "readonly", r => store.payments(r).get(id));
         if (!current) throw new NotFoundError("debtPayment", id);
-        await withTx(["debtPayments"], "readwrite", r => store.payments(r).delete(id));
+        await withTx(["debtPayments"], "readwrite", async r => {
+            // Deleting a missing IndexedDB key succeeds silently. Re-check so
+            // the caller receives a useful not-found outcome instead.
+            const stored = await store.payments(r).get(id);
+            if (!stored) throw new NotFoundError("debtPayment", id);
+            await store.payments(r).delete(id);
+        });
         await syncService.enqueue(T_PAYMENT, id, "delete", null, at);
         notify();
     }
