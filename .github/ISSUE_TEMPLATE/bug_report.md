@@ -18,11 +18,10 @@ labels: bug
 
 **Environment**
 
-- Pocket version (Settings → Version):
+- Pocket version:
 - Browser and version:
 - Device / OS:
-- Deployment: Docker / nginx + PHP-FPM / local `npm run dev`
-- Sync: off / on
+- Deployment: Docker / `npm start` / other web server
 
 **Anything else**
 

@@ -1,7 +1,7 @@
 # Editor and OS conventions. `.gitattributes` normalises line endings for git;
 # this file tells the editor what the working tree is supposed to look like.
 #
-# 4 spaces, LF, UTF-8 — the same shape `.prettierrc.json` asks for and the shape
+# 4 spaces, LF, UTF-8 — the shape
 # the code is already written in.
 
 root = true

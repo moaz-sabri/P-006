@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#0f5132">
+  <title>Pocket</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link id="styles" rel="stylesheet" href="app.rtl.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="container d-flex align-items-center gap-3 py-2">
+      <a class="brand" href="#dashboard">Pocket</a>
+      <nav id="nav" class="nav nav-pills flex-nowrap overflow-auto"></nav>
+    </div>
+  </header>
+  <main id="main" class="container py-3"></main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

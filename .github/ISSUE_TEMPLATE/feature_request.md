@@ -12,7 +12,7 @@ labels: enhancement
 
 **Which part of Pocket it belongs to**
 
-<!-- Tasks / Sessions / Money / Later / Pages / Reports / Settings / install -->
+<!-- Transactions / Recurring / Debts / Reports / Settings / install -->
 
 Notes before you send it:
 

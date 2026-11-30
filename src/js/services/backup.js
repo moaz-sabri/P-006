@@ -1,0 +1,37 @@
+// Backup = plain JSON. Import validates everything first, then replaces atomically.
+import { clean, STORES } from "../domain/schema.js";
+import { DEFAULT_SETTINGS } from "./finance.js";
+
+export const exportJSON = data => JSON.stringify(
+    { app: "pocket", version: 1, exportedAt: new Date().toISOString(), ...data }, null, 2);
+
+export async function importJSON(db, text) {
+    const file = JSON.parse(text);
+    if (file?.app !== "pocket" || file.version !== 1) throw new Error("invalid backup");
+    const ops = [];
+    for (const store of [...STORES, "settings"]) ops.push({ store, clear: true });
+    for (const store of STORES) {
+        if (!Array.isArray(file[store])) throw new Error("invalid backup");
+        for (const r of file[store]) ops.push({ store, put: clean(store, r) });
+    }
+    const s = file.settings ?? {};
+    const settings = { ...DEFAULT_SETTINGS };
+    for (const key of Object.keys(settings)) if (typeof s[key] === typeof settings[key]) settings[key] = s[key];
+    if (!/^[A-Z]{3}$/.test(settings.currency)) settings.currency = DEFAULT_SETTINGS.currency;
+    ops.push({ store: "settings", put: { ...settings, id: "app" } });
+    await db.commit(ops);
+}
+
+// Cells starting with = + - @ are neutralised so a spreadsheet never runs them.
+function cell(value) {
+    const s = String(value ?? "");
+    return `"${(/^[=+\-@\t\r]/.test(s) ? `'${s}` : s).replace(/"/g, '""')}"`;
+}
+
+export function exportCSV({ transactions, categories, members }, toAmount) {
+    const name = (list, id) => list.find(x => x.id === id)?.name ?? "";
+    const rows = [...transactions].sort((a, b) => a.date.localeCompare(b.date)).map(t =>
+        [t.date, t.type, t.title, name(categories, t.categoryId), name(members, t.memberId), toAmount(t.amount), t.note]);
+    return "﻿" + [["date", "type", "title", "category", "member", "amount", "note"], ...rows]
+        .map(r => r.map(cell).join(",")).join("\r\n");
+}

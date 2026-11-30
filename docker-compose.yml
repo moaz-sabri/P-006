@@ -1,34 +1,16 @@
+# Local development only. Production needs no Docker: see docs/DEPLOY.md.
 services:
-  web:
-    build: { context: ., target: web }
-    restart: unless-stopped
-    container_name: P-006
-    ports:
-      - "${PORT:-8036}:8080"
-    depends_on: [php]
-    read_only: true
-    tmpfs: [/tmp]
-    cap_drop: [ALL]
-    security_opt: ["no-new-privileges:true"]
-    healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8036/api/health"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-      start_period: 5s
-
-  php:
-    build: { context: ., target: php }
-    restart: unless-stopped
+  dev:
+    image: node:22-alpine
+    working_dir: /app
+    command: sh -c "npm ci && npm run dev"
     environment:
-      ENVIRONMENT: ${ENVIRONMENT:-production}
-      DATABASE_PATH: /app/api/var/sync.sqlite
+      HOST: 0.0.0.0
+    ports:
+      - "127.0.0.1:${PORT:-8036}:8036"
     volumes:
-      - sync-data:/app/api/var
-    read_only: true
-    tmpfs: [/tmp]
-    cap_drop: [ALL]
-    security_opt: ["no-new-privileges:true"]
+      - .:/app
+      - node_modules:/app/node_modules
 
 volumes:
-  sync-data:
+  node_modules:

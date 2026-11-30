@@ -11,8 +11,8 @@ contact_links:
     url: https://moazsabri.org
     about: Goes straight to the maintainer, privately. Read SECURITY.md first.
   - name: Question about using, installing, or hosting Pocket
-    url: https://github.com/moaz-sabri/Pocket/discussions
+    url: https://github.com/moaz-sabri/P-006/discussions
     about: How-do-I questions, hosting, and self-hosting belong in Discussions.
   - name: Contributing
-    url: https://github.com/moaz-sabri/Pocket/blob/master/CONTRIBUTING.md
+    url: https://github.com/moaz-sabri/P-006/blob/master/CONTRIBUTING.md
     about: The review criterion, the fork-and-pull-request flow, and what a pull request needs.
