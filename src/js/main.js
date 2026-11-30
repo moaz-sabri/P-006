@@ -6,21 +6,37 @@ import { reminders } from "./domain/finance.js";
 import { today } from "./domain/dates.js";
 import { h } from "./ui/dom.js";
 import { toast } from "./ui/components.js";
+import { transactionForm, debtForm } from "./ui/forms.js";
+import { watchInstall } from "./ui/install.js";
 import { dashboard } from "./ui/pages/dashboard.js";
 import { transactions } from "./ui/pages/transactions.js";
 import { recurring } from "./ui/pages/recurring.js";
 import { debts } from "./ui/pages/debts.js";
 import { reports } from "./ui/pages/reports.js";
 import { settings } from "./ui/pages/settings.js";
+import { help } from "./ui/pages/help.js";
+import { tip } from "./ui/tip.js";
 
-const PAGES = { dashboard, transactions, recurring, debts, reports, settings };
+const PAGES = { dashboard, transactions, recurring, debts, reports, settings, help };
+// The guide topic behind each page's "?". Help itself sits in the header, not in the tabs.
+const PAGE_TIPS = { dashboard: "start", transactions: "transactions", recurring: "recurring", debts: "debts", reports: "reports", settings: "data" };
+// Targets of the manifest shortcuts: #add-…
+const QUICK = {
+    "add-expense": ctx => transactionForm(ctx, { type: "expense" }),
+    "add-income": ctx => transactionForm(ctx, { type: "income" }),
+    "add-i-owe": ctx => debtForm(ctx, { direction: "i_owe" }),
+    "add-owed-to-me": ctx => debtForm(ctx, { direction: "owed_to_me" })
+};
 const dark = matchMedia("(prefers-color-scheme: dark)");
 
 async function start() {
     const db = await openIdb();
     const service = createFinanceService(db);
     const ctx = { db, service, data: null };
-    const current = () => PAGES[location.hash.slice(1)] ? location.hash.slice(1) : "dashboard";
+    const current = () => {
+        const name = location.hash.slice(1).split("/")[0];
+        return PAGES[name] ? name : "dashboard";
+    };
 
     function applyAppearance() {
         const { lang, theme } = ctx.data.settings;
@@ -31,13 +47,22 @@ async function start() {
         document.getElementById("styles").setAttribute("href", dir() === "rtl" ? "app.rtl.css" : "app.css");
     }
 
+    let shown = "";
     ctx.render = () => {
         const name = current();
-        document.getElementById("nav").replaceChildren(...Object.keys(PAGES).map(key =>
+        document.getElementById("nav").replaceChildren(...Object.keys(PAGES).filter(key => key !== "help").map(key =>
             h("a.nav-link", { href: `#${key}`, class: key === name ? "active" : "", "aria-current": key === name && "page" }, t(key))));
         document.title = `${t(name)} · Pocket`;
+        const helpLink = document.getElementById("help-link");
+        helpLink.textContent = dir() === "rtl" ? "؟" : "?";
+        helpLink.setAttribute("aria-label", t("help"));
+        helpLink.classList.toggle("active", name === "help");
         document.getElementById("main").replaceChildren(
-            h("h1.h4.mb-3", {}, t(name)), ...[PAGES[name](ctx)].flat(Infinity).filter(Boolean));
+            h("h1.h4.mb-3", {}, t(name), " ", PAGE_TIPS[name] && tip(PAGE_TIPS[name])), ...[PAGES[name](ctx)].flat(Infinity).filter(Boolean));
+        const topic = name === "help" && document.getElementById(`help-${location.hash.split("/")[1]}`);
+        if (topic) topic.scrollIntoView({ block: "center" });
+        else if (name !== shown) scrollTo(0, 0);
+        shown = name;
     };
     ctx.refresh = async () => {
         ctx.data = await service.load();
@@ -52,7 +77,17 @@ async function start() {
 
     await ctx.seed();
     await ctx.refresh();
-    addEventListener("hashchange", ctx.render);
+    const quick = () => {
+        const action = QUICK[location.hash.slice(1)];
+        if (!action) return;
+        history.replaceState(null, "", "#dashboard");
+        ctx.render();
+        document.querySelector("dialog[open]")?.close();
+        action(ctx);
+    };
+    addEventListener("hashchange", () => { ctx.render(); quick(); });
+    watchInstall(() => { if (!document.querySelector("dialog[open]")) ctx.render(); });
+    quick();
     dark.addEventListener("change", applyAppearance);
     // Other tabs may have changed the data while this one was hidden.
     addEventListener("visibilitychange", () => {

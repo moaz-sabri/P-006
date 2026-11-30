@@ -3,6 +3,7 @@ import { h } from "./dom.js";
 import { t } from "../i18n/index.js";
 import { ValidationError } from "../domain/schema.js";
 import { parseAmount, toInput } from "../domain/money.js";
+import { tip } from "./tip.js";
 import { toast } from "./components.js";
 
 // Radio buttons drawn as buttons ("choice") or icon tiles ("tiles").
@@ -12,7 +13,7 @@ function radios(f, value) {
     return h(tiles ? "div.tiles" : "div.choices", { id: `f-${f.name}`, role: "radiogroup", "aria-label": f.label },
         f.options.map(([v, label, extra = {}]) => h("label", { "data-type": extra.type },
             h("input.btn-check", { type: "radio", name: f.name, value: v, "data-checked": v === selected }),
-            h(tiles ? "span.tile" : `span.btn.w-100.btn-outline-${extra.tone ?? "primary"}`, {},
+            h(tiles ? "span.tile" : "span.segment", {},
                 extra.icon && h("span.tile-icon", { "aria-hidden": "true" }, extra.icon), label))));
 }
 
@@ -56,7 +57,8 @@ export function openForm({ title, fields, values = {}, currency, onSubmit }) {
         if (f.kind === "choice") return h("div.mb-3", {}, el);
         if (f.kind === "tiles") return h("div.mb-3", {}, h("div.form-label", {}, f.label), el);
         const label = h(f.kind === "check" ? "label.form-check-label" : "label.form-label", { for: `f-${f.name}` }, f.label);
-        return h(f.kind === "check" ? "div.form-check.mb-3" : "div.mb-3", {}, f.kind === "check" ? [el, label] : [label, el]);
+        const help = f.help && [" ", tip(f.help, { link: false })];
+        return h(f.kind === "check" ? "div.form-check.mb-3" : "div.mb-3", {}, f.kind === "check" ? [el, label, help] : [label, help, el]);
     };
     const extra = fields.filter(f => f.extra);
     const more = extra.length > 0 && h("details.mb-3", {}, h("summary", {}, t("more")), h("div.pt-3", {}, extra.map(wrap)));
@@ -65,18 +67,6 @@ export function openForm({ title, fields, values = {}, currency, onSubmit }) {
         h("div.d-flex.gap-2.justify-content-end", {},
             h("button.btn.btn-outline-secondary", { type: "button", onclick: () => dialog.close() }, t("cancel")), submit));
 
-    // Options tagged with a type (categories) follow the chosen income/expense button.
-    const filter = () => {
-        const type = form.querySelector('input[name="type"]:checked')?.value;
-        if (!type) return;
-        for (const option of form.querySelectorAll("[data-type]")) {
-            option.hidden = option.dataset.type !== type;
-            const input = option.querySelector("input");
-            if (option.hidden && input.checked) form.querySelector(`input[name="${input.name}"][value=""]`).checked = true;
-        }
-    };
-    form.addEventListener("change", filter);
-    filter();
     const dialog = h("dialog.app-dialog", { onclose: () => dialog.remove() }, form);
 
     form.addEventListener("submit", async event => {

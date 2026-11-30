@@ -6,10 +6,10 @@ import { nextDue, lastSettled } from "../domain/recurrence.js";
 export const DEFAULT_SETTINGS = { id: "app", lang: "ar", theme: "auto", currency: "EUR", openingBalance: 0, notify: false, lastBackup: "" };
 
 export const DEFAULT_CATEGORIES = [
-    ["salary", "income", "#198754", "💼"], ["other_income", "income", "#20c997", "💰"],
-    ["home", "expense", "#0d6efd", "🏠"], ["food", "expense", "#fd7e14", "🍽️"], ["transport", "expense", "#6f42c1", "🚗"],
-    ["bills", "expense", "#0dcaf0", "🧾"], ["health", "expense", "#dc3545", "💊"], ["education", "expense", "#6610f2", "🎓"],
-    ["shopping", "expense", "#d63384", "🛍️"], ["leisure", "expense", "#ffc107", "🎮"], ["other", "expense", "#6c757d", "📦"]
+    ["salary", "income", "💼"], ["other_income", "income", "💰"],
+    ["home", "expense", "🏠"], ["food", "expense", "🍽️"], ["transport", "expense", "🚗"],
+    ["bills", "expense", "🧾"], ["health", "expense", "💊"], ["education", "expense", "🎓"],
+    ["shopping", "expense", "🛍️"], ["leisure", "expense", "🎮"], ["other", "expense", "📦"]
 ];
 
 export function createFinanceService(db) {
@@ -36,8 +36,8 @@ export function createFinanceService(db) {
             if ((await db.all("settings")).length) return;
             await db.commit([
                 { store: "settings", put: DEFAULT_SETTINGS },
-                ...DEFAULT_CATEGORIES.map(([id, type, color, icon]) =>
-                    ({ store: "categories", put: clean("categories", { id, type, color, icon, name: nameOf(id), budget: 0 }) }))
+                ...DEFAULT_CATEGORIES.map(([id, type, icon]) =>
+                    ({ store: "categories", put: clean("categories", { id, type, icon, name: nameOf(id), budget: 0 }) }))
             ]);
         },
 

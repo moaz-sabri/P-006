@@ -3,9 +3,13 @@ import { t } from "../../i18n/index.js";
 import { CURRENCIES, decimalsOf, parseAmount, toInput, formatMoney } from "../../domain/money.js";
 import { today } from "../../domain/dates.js";
 import { STORES } from "../../domain/schema.js";
+import { demoOps } from "../../services/demo.js";
+import { canInstall, install } from "../install.js";
 import { exportJSON, exportCSV, importJSON } from "../../services/backup.js";
-import { card, list, row, button, toast, dateText } from "../components.js";
-import { categoryForm, memberForm, removeButton } from "../forms.js";
+import { card, helpCard, list, row, button, toast, dateText } from "../components.js";
+import { tip } from "../tip.js";
+import { menu } from "../menu.js";
+import { categoryForm, memberForm, editItem, removeItem } from "../forms.js";
 
 function download(name, content, type) {
     const url = URL.createObjectURL(new Blob([content], { type }));
@@ -59,28 +63,37 @@ export function settings(ctx) {
                     onchange: async e => save({ notify: e.target.checked && await Notification.requestPermission() === "granted" })
                 }),
                 h("label.form-check-label", { for: "notify" }, t("notify")))),
-        card(t("categories"),
+        canInstall() && helpCard(t("install"), tip("install"), button(t("install"), async () => { await install(); ctx.render(); }, "primary")),
+        helpCard(t("categories"), tip("categories"),
             list(data.categories.map(c => row({
-                color: c.color, title: `${c.icon ?? "🏷️"} ${c.name}`,
+                lead: c.icon, title: c.name,
                 subtitle: [t(c.type), c.budget && formatMoney(c.budget, s.currency, "en")].filter(Boolean).join(" · "),
-                actions: [button(t("edit"), () => categoryForm(ctx, c)), removeButton(ctx, "categories", c.id)]
+                actions: menu([editItem(() => categoryForm(ctx, c)), removeItem(ctx, "categories", c.id)])
             }))),
             button(`+ ${t("add")}`, () => categoryForm(ctx), "primary")),
-        card(t("members"),
-            list(data.members.map(m => row({ title: m.name, actions: [button(t("edit"), () => memberForm(ctx, m)), removeButton(ctx, "members", m.id)] }))),
+        helpCard(t("members"), tip("members"),
+            list(data.members.map(m => row({ lead: "👤", title: m.name, actions: menu([editItem(() => memberForm(ctx, m)), removeItem(ctx, "members", m.id)]) }))),
             button(`+ ${t("add")}`, () => memberForm(ctx), "primary")),
-        card(t("data"),
+        helpCard(t("data"), tip("data"),
             h("p.small.text-body-secondary", {}, t("dataHint"), " ", s.lastBackup ? t("lastBackup", dateText(s.lastBackup)) : t("noBackup")),
-            h("div.d-flex.flex-wrap.gap-2", {},
-                button(t("backup"), async () => {
-                    download(`pocket-${today()}.json`, exportJSON(await service.load()), "application/json");
-                    await save({ lastBackup: today() });
-                }, "primary"),
-                button(t("restore"), () => file.click()), file,
-                button(t("csv"), () => download(`pocket-${today()}.csv`, exportCSV(data, v => toInput(v, s.currency)), "text/csv")),
-                button(t("wipe"), () => confirm(t("confirmWipe")) && ctx.run(async () => {
+            file,
+            menu([
+                {
+                    label: t("backup"), icon: "↓", onclick: async () => {
+                        download(`pocket-${today()}.json`, exportJSON(await service.load()), "application/json");
+                        await save({ lastBackup: today() });
+                    }
+                },
+                { label: t("restore"), icon: "↑", onclick: () => file.click() },
+                { label: t("csv"), icon: "≡", onclick: () => download(`pocket-${today()}.csv`, exportCSV(data, v => toInput(v, s.currency)), "text/csv") },
+                { label: t("demo"), icon: "✦", onclick: () => confirm(t("confirmDemo")) && ctx.run(async () => {
+                    await db.commit(demoOps(decimalsOf(s.currency)));
+                    toast(t("saved"));
+                }) },
+                { label: t("wipe"), icon: "✕", onclick: () => confirm(t("confirmWipe")) && ctx.run(async () => {
                     await db.commit([...STORES, "settings"].map(store => ({ store, clear: true })));
                     await ctx.seed();
-                }), "outline-danger")))
+                }) }
+            ], { text: t("manageData"), label: t("manageData") }))
     ];
 }

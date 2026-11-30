@@ -24,7 +24,7 @@ export function reports(ctx) {
             return h("div.mb-3", {},
                 h("div.d-flex.justify-content-between.small", {}, h("span", {}, name),
                     h("span", {}, money(ctx, amount), ` · ${Math.round(amount / sums.expense * 100)}%`)),
-                bar(amount / sums.expense, item?.color ?? "#6c757d", name));
+                bar(amount / sums.expense, name));
         }) : empty();
     };
 
@@ -33,12 +33,13 @@ export function reports(ctx) {
     return [
         h("div.mb-3", {}, monthPicker(view, ctx)),
         h("div.row.row-cols-1.row-cols-sm-3.g-3.mb-3", {},
-            stat(t("net"), money(ctx, sums.net, { signed: true }), sums.net < 0 ? "text-danger" : "text-success"),
+            stat(t("net"), money(ctx, sums.net, { signed: true })),
             stat(t("savingRate"), sums.income ? `${Math.round(sums.net / sums.income * 100)}%` : "—"),
             stat(t("dailyAverage"), money(ctx, Math.round(sums.expense / days)))),
         card(t("last6"),
+            h("div.legend", {}, h("span.key.is-income"), t("income"), h("span.key.is-expense"), t("expense")),
             h("div.chart", { "aria-hidden": "true" }, series.map(s => h("div.chart-group", {},
-                h("div.chart-bars", {}, column(s.income, "bg-success", t("income")), column(s.expense, "bg-danger", t("expense"))),
+                h("div.chart-bars", {}, column(s.income, "is-income", t("income")), column(s.expense, "is-expense", t("expense"))),
                 h("small", {}, fromISO(`${s.month}-01`).toLocaleDateString(locale(), { month: "short" }))))),
             h("table.table.table-sm.small.mt-3.mb-0", {},
                 h("thead", {}, h("tr", {}, ["month", "income", "expense", "net"].map(k => h("th", {}, t(k))))),

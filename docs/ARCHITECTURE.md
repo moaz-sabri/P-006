@@ -11,6 +11,9 @@ src/js/i18n/      [Arabic, English] per key
 ```
 Dependencies point downwards only. `main.js` is the composition root.
 
+## Design
+Monochrome only (white to black); state is shown by weight, fill and pattern, never hue. Secondary actions go in `ui/menu.js`.
+
 ## Rules
 1. Money is an integer in minor units. Dates are `YYYY-MM-DD` strings.
 2. Derived values (balance, remaining, next due) are computed, never stored.

@@ -2,17 +2,24 @@ import { h } from "../dom.js";
 import { t, locale } from "../../i18n/index.js";
 import { today, monthOf, shiftMonth, fromISO } from "../../domain/dates.js";
 import { totals, inMonth } from "../../domain/finance.js";
-import { money, card, list, stat, button } from "../components.js";
-import { transactionForm } from "../forms.js";
+import { money, card, list, stat } from "../components.js";
+import { addTransaction } from "../forms.js";
 import { transactionRow } from "../rows.js";
 
 // View state survives re-renders.
 const view = { month: monthOf(today()), type: "", query: "" };
 
-export const monthPicker = (state, ctx) => h("div.d-flex.align-items-center.gap-2", {},
-    button(t("prev"), () => { state.month = shiftMonth(state.month, -1); ctx.render(); }),
-    h("strong.text-center.month-label", {}, fromISO(`${state.month}-01`).toLocaleDateString(locale(), { month: "long", year: "numeric" })),
-    button(t("next"), () => { state.month = shiftMonth(state.month, 1); ctx.render(); }));
+// Every month from the oldest record to now, newest first.
+export function monthPicker(state, ctx) {
+    let first = shiftMonth(monthOf(today()), -11);
+    for (const x of ctx.data.transactions) if (monthOf(x.date) < first) first = monthOf(x.date);
+    let last = monthOf(today());
+    for (const x of ctx.data.transactions) if (monthOf(x.date) > last) last = monthOf(x.date);
+    const months = [];
+    for (let m = last; m >= first && months.length < 600; m = shiftMonth(m, -1)) months.push(m);
+    return h("select.form-select.month-select", { "aria-label": t("month"), value: state.month, onchange: e => { state.month = e.target.value; ctx.render(); } },
+        months.map(m => h("option", { value: m }, fromISO(`${m}-01`).toLocaleDateString(locale(), { month: "long", year: "numeric" }))));
+}
 
 export function transactions(ctx) {
     const month = inMonth(ctx.data.transactions, view.month);
@@ -30,10 +37,10 @@ export function transactions(ctx) {
 
     return [
         h("div.d-flex.flex-wrap.justify-content-between.gap-2.mb-3", {}, monthPicker(view, ctx),
-            button(`+ ${t("add")}`, () => transactionForm(ctx), "primary")),
+            addTransaction(ctx)),
         h("div.row.row-cols-1.row-cols-sm-3.g-3.mb-3", {},
-            stat(t("income"), money(ctx, sums.income), "text-success"),
-            stat(t("expense"), money(ctx, sums.expense), "text-danger"),
+            stat(t("income"), money(ctx, sums.income)),
+            stat(t("expense"), money(ctx, sums.expense)),
             stat(t("net"), money(ctx, sums.net, { signed: true }))),
         card(null,
             h("div.row.g-2.mb-2", {},

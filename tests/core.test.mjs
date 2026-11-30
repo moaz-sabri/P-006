@@ -6,6 +6,7 @@ import { nextDue, occurrence } from "../src/js/domain/recurrence.js";
 import { balance, debtStatus, reminders, totals } from "../src/js/domain/finance.js";
 import { openMemory } from "../src/js/data/memory.js";
 import { createFinanceService } from "../src/js/services/finance.js";
+import { demoOps } from "../src/js/services/demo.js";
 import { exportJSON, importJSON, exportCSV } from "../src/js/services/backup.js";
 
 const rule = { type: "expense", amount: 1000, title: "Net", categoryId: "", memberId: "", frequency: "monthly", startDate: "2026-01-31", endDate: "", remindDays: 3, active: true, skipped: [], note: "" };
@@ -93,4 +94,12 @@ test("editing a rule's schedule does not revive paid occurrences", async () => {
     await s.saveRecurring({ ...saved, startDate: "2026-01-15" });
     const data = await s.load();
     assert.equal(nextDue(data.recurring[0], data.transactions), "2026-02-15");
+});
+
+test("demo data is valid and can be loaded", async () => {
+    const { db, s } = await setup();
+    await db.commit(demoOps(2));
+    const data = await s.load();
+    assert.ok(data.transactions.length > 80);
+    assert.equal(data.debts.length, 3);
 });

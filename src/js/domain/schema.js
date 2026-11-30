@@ -40,8 +40,7 @@ export const SCHEMAS = {
     payments: { debtId: required, amount, date, affectsCash: bool, note: text(500) },
     categories: {
         name: text(60, true), type: oneOf("income", "expense"), budget: optionalAmount,
-        icon: v => String(v || "🏷️").slice(0, 8),
-        color: v => /^#[0-9a-f]{6}$/i.test(v) ? v : "#6c757d"
+        icon: v => String(v || "🏷️").slice(0, 8)
     },
     members: { name: text(60, true) }
 };

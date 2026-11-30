@@ -1,14 +1,14 @@
-import { row, signedAmount, dateText, button } from "./components.js";
-import { transactionForm, removeButton } from "./forms.js";
-import { t } from "../i18n/index.js";
+import { row, signedAmount, dateText } from "./components.js";
+import { transactionForm, editItem, removeItem } from "./forms.js";
+import { menu } from "./menu.js";
 
 export function transactionRow(ctx, tx, withActions = false) {
     const category = ctx.data.categories.find(c => c.id === tx.categoryId);
     const member = ctx.data.members.find(m => m.id === tx.memberId);
     return row({
-        color: category?.color ?? "#adb5bd", title: category ? `${category.icon ?? "🏷️"} ${tx.title}` : tx.title,
+        lead: category?.icon ?? (tx.type === "income" ? "↓" : "↑"), title: tx.title,
         subtitle: [dateText(tx.date), category?.name, member?.name].filter(Boolean).join(" · "),
         end: signedAmount(ctx, tx),
-        actions: withActions && [button(t("edit"), () => transactionForm(ctx, tx)), removeButton(ctx, "transactions", tx.id)]
+        actions: withActions && menu([editItem(() => transactionForm(ctx, tx)), removeItem(ctx, "transactions", tx.id)])
     });
 }
