@@ -32,7 +32,7 @@ export function settings(ctx) {
         onchange: async e => {
             const [chosen] = e.target.files;
             if (chosen && confirm(t("confirmRestore"))) {
-                await ctx.run(async () => { await importJSON(db, await chosen.text()); toast(t("restored")); });
+                await ctx.run(async () => { await importJSON(db, await chosen.text()); await ctx.seed(); toast(t("restored")); });
             }
             e.target.value = "";
         }

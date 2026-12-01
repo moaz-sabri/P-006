@@ -11,8 +11,10 @@ export async function importJSON(db, text) {
     const ops = [];
     for (const store of [...STORES, "settings"]) ops.push({ store, clear: true });
     for (const store of STORES) {
-        if (!Array.isArray(file[store])) throw new Error("invalid backup");
-        for (const r of file[store]) ops.push({ store, put: clean(store, r) });
+        // Backups made before the shopping basket have no shopping stores.
+        const records = file[store] ?? (store.startsWith("shop") ? [] : undefined);
+        if (!Array.isArray(records)) throw new Error("invalid backup");
+        for (const r of records) ops.push({ store, put: clean(store, r) });
     }
     const s = file.settings ?? {};
     const settings = { ...DEFAULT_SETTINGS };

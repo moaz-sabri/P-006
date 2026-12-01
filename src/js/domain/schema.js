@@ -42,7 +42,11 @@ export const SCHEMAS = {
         name: text(60, true), type: oneOf("income", "expense"), budget: optionalAmount,
         icon: v => String(v || "🏷️").slice(0, 8)
     },
-    members: { name: text(60, true) }
+    members: { name: text(60, true) },
+    // Shopping: an editable catalog (groups → items) and the list to buy.
+    shopGroups: { name: text(60, true), icon: v => String(v || "🛒").slice(0, 8), categoryId: ref, order: v => Number.isFinite(v) ? v : 0 },
+    shopItems: { name: text(80, true), groupId: required, order: v => Number.isFinite(v) ? v : 0 },
+    shopList: { name: text(80, true), itemId: ref, groupId: ref, qty: text(30), order: v => Number.isFinite(v) ? v : 0 }
 };
 
 export const STORES = Object.keys(SCHEMAS);

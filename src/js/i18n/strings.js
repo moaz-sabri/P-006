@@ -45,6 +45,9 @@ export const STRINGS = {
     actions: ["خيارات", "Actions"], manageData: ["إدارة البيانات", "Manage data"],
     help: ["المساعدة", "Help"], guide: ["دليل الاستخدام", "User guide"], faq: ["أسئلة وأجوبة", "Questions and answers"], readMore: ["اقرأ المزيد", "Read more"],
     restored: ["تمت الاستعادة", "Restored"],
+    shopping: ["السلة", "Basket"], toBuy: ["قائمة المشتريات", "Shopping list"], catalog: ["العناصر", "Items"],
+    shopGroup: ["تصنيف", "Group"], shopItem: ["عنصر", "Item"], buy: ["شراء", "Buy"],
+    toList: ["للقائمة", "To list"], onList: ["بالقائمة", "Listed"], qty: ["الكمية (اختياري)", "Quantity (optional)"],
     cat_salary: ["راتب", "Salary"], cat_other_income: ["دخل آخر", "Other income"], cat_home: ["السكن", "Housing"], cat_food: ["الطعام", "Food"],
     cat_transport: ["المواصلات", "Transport"], cat_bills: ["الفواتير", "Bills"], cat_health: ["الصحة", "Health"], cat_education: ["التعليم", "Education"],
     cat_shopping: ["التسوق", "Shopping"], cat_leisure: ["الترفيه", "Leisure"], cat_other: ["أخرى", "Other"]

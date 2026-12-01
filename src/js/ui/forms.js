@@ -85,6 +85,42 @@ export const categoryForm = (ctx, values = {}) => open(ctx, "categories",
 export const memberForm = (ctx, values = {}) => open(ctx, "members", [field("name", { required: true, max: 60 })], values,
     out => ctx.service.save("members", out));
 
+export const shopGroupForm = (ctx, values = {}) => open(ctx, "shopGroup",
+    [field("name", { required: true, max: 60 }),
+        field("icon", { kind: "tiles", options: [...new Set([values.icon ?? "🛒", "🛒", "🧂", "🥬", "🍎", "🍗", "🫗", "🧴", "🌾", "🥚", "🥫", "🍞", "🍿", "📅"])].map(i => [i, "", { icon: i }]) }),
+        { ...categoryField(ctx, "expense"), extra: true }],
+    { icon: "🛒", categoryId: "", order: Date.now(), ...values },
+    out => ctx.service.save("shopGroups", out));
+
+export const shopItemForm = (ctx, values = {}) => open(ctx, "shopItem",
+    [field("name", { required: true, max: 80 }),
+        field("groupId", { label: t("shopGroup"), kind: "select", options: ctx.data.shopGroups.map(g => [g.id, `${g.icon} ${g.name}`]) })],
+    { order: Date.now(), ...values },
+    out => ctx.service.save("shopItems", out));
+
+export const shopEntryForm = (ctx, entry) => open(ctx, "shopItem",
+    [field("name", { required: true, max: 80 }), field("qty", { max: 30 })], entry,
+    out => ctx.service.save("shopList", out));
+
+// From the list (entry) or straight from the catalog (item).
+export function buyForm(ctx, { entry, item }) {
+    const source = entry ?? item;
+    const wanted = ctx.data.shopGroups.find(g => g.id === source.groupId)?.categoryId;
+    const categoryId = ctx.data.categories.some(c => c.id === wanted) ? wanted : "";
+    openForm({
+        title: `${t("buy")} · ${source.name}`, currency: ctx.data.settings.currency,
+        fields: [field("amount", { label: `${t("amount")} (${t("optional")})`, kind: "money" }), categoryField(ctx, "expense"), dateField("date"), ...memberFields(ctx), noteField()],
+        values: { date: today(), categoryId, memberId: "", note: "" },
+        onSubmit: async out => {
+            await ctx.service.buy({
+                ...out, entryId: entry?.id, itemId: entry ? entry.itemId : item.id,
+                title: [source.name, entry?.qty].filter(Boolean).join(" · ").slice(0, 120)
+            });
+            await ctx.refresh();
+        }
+    });
+}
+
 export const removeItem = (ctx, store, id) => ({
     label: t("remove"), icon: "✕",
     onclick: () => confirm(t("confirmRemove")) && ctx.run(() => ctx.service.remove(store, id))

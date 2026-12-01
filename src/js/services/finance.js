@@ -2,8 +2,9 @@
 import { clean, STORES, ValidationError } from "../domain/schema.js";
 import { debtStatus } from "../domain/finance.js";
 import { nextDue, lastSettled } from "../domain/recurrence.js";
+import { shopSeedOps } from "./shop-defaults.js";
 
-export const DEFAULT_SETTINGS = { id: "app", lang: "ar", theme: "auto", currency: "EUR", openingBalance: 0, notify: false, lastBackup: "" };
+export const DEFAULT_SETTINGS = { id: "app", lang: "ar", theme: "auto", currency: "EUR", openingBalance: 0, notify: false, lastBackup: "", shopSeeded: false };
 
 export const DEFAULT_CATEGORIES = [
     ["salary", "income", "💼"], ["other_income", "income", "💰"],
@@ -28,11 +29,20 @@ export function createFinanceService(db) {
             data.categories.sort((a, b) => rank(a) - rank(b));
             const [settings] = await db.all("settings");
             data.settings = { ...DEFAULT_SETTINGS, ...settings };
+            for (const store of ["shopGroups", "shopItems", "shopList"]) data[store].sort((a, b) => a.order - b.order);
             return data;
         },
 
-        // Runs once: default categories named in the user's language.
+        // The shopping catalog has its own flag, so existing users get it too.
         async seed(nameOf) {
+            await this.seedCategories(nameOf);
+            const [settings] = await db.all("settings");
+            if (settings.shopSeeded) return;
+            await db.commit([...shopSeedOps(), { store: "settings", put: { ...settings, shopSeeded: true } }]);
+        },
+
+        // Runs once: default categories named in the user's language.
+        async seedCategories(nameOf) {
             if ((await db.all("settings")).length) return;
             await db.commit([
                 { store: "settings", put: DEFAULT_SETTINGS },
@@ -59,11 +69,33 @@ export function createFinanceService(db) {
             if (store === "debts") {
                 for (const p of await db.all("payments")) if (p.debtId === id) ops.push({ store: "payments", remove: p.id });
             }
+            if (store === "shopGroups") {
+                for (const i of await db.all("shopItems")) if (i.groupId === id) ops.push({ store: "shopItems", remove: i.id });
+            }
+            if (store === "categories") await unlink("shopGroups", "categoryId");
             if (store === "recurring") await unlink("transactions", "recurringId", { occurrence: "" });
             const field = { categories: "categoryId", members: "memberId" }[store];
             if (field) {
                 await unlink("transactions", field);
                 await unlink("recurring", field);
+            }
+            await db.commit(ops);
+        },
+
+        // Adding an item that is already on the list keeps a single entry.
+        async addToList({ id, name, groupId }) {
+            const entry = (await db.all("shopList")).find(e => e.itemId === id);
+            return entry ?? save("shopList", { name, itemId: id, groupId, qty: "", order: Date.now() });
+        },
+
+        // Bought: the entry leaves the list; an amount (optional) records an expense. Atomic.
+        async buy({ entryId, itemId, title, amount, date, categoryId, memberId, note }) {
+            const ops = (await db.all("shopList"))
+                .filter(e => e.id === entryId || (itemId && e.itemId === itemId))
+                .map(e => ({ store: "shopList", remove: e.id }));
+            if (amount) {
+                const expense = { type: "expense", amount, date, title, categoryId, memberId, note, recurringId: "", occurrence: "" };
+                ops.push({ store: "transactions", put: clean("transactions", expense) });
             }
             await db.commit(ops);
         },

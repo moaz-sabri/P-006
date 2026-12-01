@@ -33,6 +33,17 @@ export const TOPICS = [
         ]
     },
     {
+        id: "shopping", icon: "🛒",
+        title: ["السلة", "Basket"],
+        tip: ["أضف ما تحتاجه إلى قائمة المشتريات، أو اشترِه مباشرة.", "Put what you need on the shopping list, or buy it right away."],
+        steps: [
+            ["افتح تصنيفاً أو ابحث، ثم «للقائمة» لشرائه لاحقاً أو «شراء» الآن.", "Open a group or search, then To list for later or Buy now."],
+            ["المبلغ اختياري: إن أدخلته يُسجَّل مصروفاً، وإلا يُزال العنصر من القائمة فقط.", "The amount is optional: with it an expense is recorded, without it the item only leaves the list."],
+            ["الكمية تُضاف من «⋯» ثم «تعديل» في قائمة المشتريات.", "Set a quantity from ⋯ then Edit on the shopping list."],
+            ["يمكن إضافة وتعديل وحذف التصنيفات والعناصر. حذف تصنيف يحذف عناصره.", "Add, edit or delete groups and items. Deleting a group deletes its items."]
+        ]
+    },
+    {
         id: "recurring", icon: "↻",
         title: ["الاشتراكات والالتزامات", "Recurring items"],
         tip: ["قاعدة تتكرر، مثل الإيجار أو الراتب. لا تُسجَّل حركة حتى تؤكد الدفع.", "A repeating rule such as rent or salary. Nothing is recorded until you confirm it."],

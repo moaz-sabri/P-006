@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0 — 2026-12-01
+- Shopping basket: editable catalog by group, shopping list with optional quantity
+- Buying can record an expense (amount optional)
+- Database version 2; older backups still restore
+
 ## 1.0.0 — 2026-11-30
 First release.
 

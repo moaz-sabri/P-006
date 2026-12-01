@@ -12,14 +12,15 @@ import { dashboard } from "./ui/pages/dashboard.js";
 import { transactions } from "./ui/pages/transactions.js";
 import { recurring } from "./ui/pages/recurring.js";
 import { debts } from "./ui/pages/debts.js";
+import { shopping } from "./ui/pages/shopping.js";
 import { reports } from "./ui/pages/reports.js";
 import { settings } from "./ui/pages/settings.js";
 import { help } from "./ui/pages/help.js";
 import { tip } from "./ui/tip.js";
 
-const PAGES = { dashboard, transactions, recurring, debts, reports, settings, help };
+const PAGES = { dashboard, transactions, shopping, recurring, debts, reports, settings, help };
 // The guide topic behind each page's "?". Help itself sits in the header, not in the tabs.
-const PAGE_TIPS = { dashboard: "start", transactions: "transactions", recurring: "recurring", debts: "debts", reports: "reports", settings: "data" };
+const PAGE_TIPS = { dashboard: "start", transactions: "transactions", shopping: "shopping", recurring: "recurring", debts: "debts", reports: "reports", settings: "data" };
 // Targets of the manifest shortcuts: #add-…
 const QUICK = {
     "add-expense": ctx => transactionForm(ctx, { type: "expense" }),

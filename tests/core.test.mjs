@@ -96,6 +96,36 @@ test("editing a rule's schedule does not revive paid occurrences", async () => {
     assert.equal(nextDue(data.recurring[0], data.transactions), "2026-02-15");
 });
 
+test("buying records an expense only when there is an amount, and clears the list", async () => {
+    const { s } = await setup();
+    const [milk, bread] = (await s.load()).shopItems;
+    const entry = await s.addToList(milk);
+    await s.addToList(milk);
+    await s.addToList(bread);
+    assert.equal((await s.load()).shopList.length, 2);
+    await s.buy({ entryId: entry.id, itemId: milk.id, title: "a", amount: 250, date: "2026-01-02", categoryId: "food", memberId: "", note: "" });
+    await s.buy({ itemId: bread.id, title: "b", amount: 0 });
+    const data = await s.load();
+    assert.equal(data.shopList.length, 0);
+    assert.deepEqual(data.transactions.map(x => x.amount), [250]);
+});
+
+test("the catalog is seeded once and an older backup still restores", async () => {
+    const { db, s } = await setup();
+    const group = (await s.load()).shopGroups[0];
+    await s.remove("shopGroups", group.id);
+    await s.seed(x => x);
+    let data = await s.load();
+    assert.ok(!data.shopGroups.some(g => g.id === group.id));
+    assert.ok(!data.shopItems.some(i => i.groupId === group.id));
+    const old = JSON.parse(exportJSON(data));
+    delete old.shopGroups; delete old.shopItems; delete old.shopList; delete old.settings.shopSeeded;
+    await importJSON(db, JSON.stringify(old));
+    await s.seed(x => x);
+    data = await s.load();
+    assert.ok(data.shopGroups.some(g => g.id === group.id));
+});
+
 test("demo data is valid and can be loaded", async () => {
     const { db, s } = await setup();
     await db.commit(demoOps(2));

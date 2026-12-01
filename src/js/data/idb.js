@@ -8,9 +8,11 @@ const done = req => new Promise((resolve, reject) => {
 });
 
 export async function openIdb(name = "pocket") {
-    const req = indexedDB.open(name, 1);
-    // Schema changes: bump the version and add a step here; never edit a shipped step.
-    req.onupgradeneeded = () => ALL.forEach(s => req.result.createObjectStore(s, { keyPath: "id" }));
+    const req = indexedDB.open(name, 2);
+    // Schema changes: bump the version. Missing stores are created for old and new databases.
+    // (Version 2 added the shopping stores.)
+    req.onupgradeneeded = () => ALL.filter(s => !req.result.objectStoreNames.contains(s))
+        .forEach(s => req.result.createObjectStore(s, { keyPath: "id" }));
     const db = await done(req);
     db.onversionchange = () => db.close();
     return {
