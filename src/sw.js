@@ -12,7 +12,8 @@ self.addEventListener("activate", e => e.waitUntil(
 
 self.addEventListener("fetch", e => {
     if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
-    e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request)));
+    // The query is the file version, so it only may be ignored for page addresses.
+    e.respondWith(caches.match(e.request, { ignoreSearch: e.request.mode === "navigate" }).then(hit => hit || fetch(e.request)));
 });
 
 self.addEventListener("notificationclick", e => {

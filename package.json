@@ -19,7 +19,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "start": "node scripts/serve.mjs",
-    "dev": "npm run build && npm start",
+    "dev": "node scripts/serve.mjs --watch",
     "lint": "eslint src tests scripts",
     "test": "eslint src tests scripts && node --test tests/*.test.mjs"
   },

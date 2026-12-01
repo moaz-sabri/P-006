@@ -45,7 +45,11 @@ async function start() {
         document.documentElement.lang = getLang();
         document.documentElement.dir = dir();
         document.documentElement.dataset.bsTheme = theme === "auto" ? (dark.matches ? "dark" : "light") : theme;
-        document.getElementById("styles").setAttribute("href", dir() === "rtl" ? "app.rtl.css" : "app.css");
+        const styles = document.getElementById("styles");
+        const file = dir() === "rtl" ? "app.rtl.css" : "app.css";
+        // Same version query as the one the build wrote into index.html.
+        const href = file + new URL(styles.href).search;
+        if (styles.getAttribute("href") !== href) styles.setAttribute("href", href);
     }
 
     let shown = "";
@@ -97,8 +101,25 @@ async function start() {
 
     // Ask the browser not to evict the database under storage pressure.
     navigator.storage?.persist?.();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+    if ("serviceWorker" in navigator) autoUpdate();
     notifyDue(ctx.data);
+}
+
+// A changed build brings a new sw.js: look for it on every return to the app,
+// and reload once it takes over so the page never stays on old files.
+function autoUpdate() {
+    const { serviceWorker } = navigator;
+    // The very first install also takes control; that one needs no reload.
+    let controlled = Boolean(serviceWorker.controller);
+    serviceWorker.addEventListener("controllerchange", () => {
+        // An open form is never thrown away; the next opening gets the new files.
+        if (controlled && !document.querySelector("dialog[open]")) location.reload();
+        controlled = true;
+    });
+    serviceWorker.register("sw.js", { updateViaCache: "none" }).then(registration =>
+        addEventListener("visibilitychange", () => {
+            if (!document.hidden) registration.update().catch(() => {});
+        }));
 }
 
 // One notification per day. Real background push needs a server (see ROADMAP).
