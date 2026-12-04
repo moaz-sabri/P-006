@@ -47,10 +47,7 @@ async function start() {
         document.documentElement.lang = getLang();
         document.documentElement.dir = dir();
         appTheme.set(theme);
-        // Keep the build version (?v=…) and switch only between app.css and app.rtl.css.
-        const styles = document.getElementById("styles");
-        const href = styles.getAttribute("href").replace(/app(\.rtl)?\.css/, dir() === "rtl" ? "app.rtl.css" : "app.css");
-        if (styles.getAttribute("href") !== href) styles.setAttribute("href", href);
+        // setLang() also switches <link id="app-css"> between app.css and app.rtl.css (Foundation).
     }
 
     let shown = "";

@@ -9,15 +9,15 @@ export default [
         languageOptions: {
             ecmaVersion: "latest",
             sourceType: "module",
-            globals: { ...globals.browser, ...globals.node, ...globals.serviceworker, __ASSETS__: "readonly" }
+            globals: { ...globals.browser, ...globals.node, ...globals.serviceworker, __ASSETS__: "readonly", __APP_VERSION__: "readonly" }
         },
         rules: {
             "no-undef": "error",
-            "no-unused-vars": ["error", { args: "none", caughtErrors: "none" }]
+            "no-unused-vars": ["error", { args: "none", caughtErrors: "none", ignoreRestSiblings: true }]
         }
     },
     {
         files: ["src/js/foundation/sw.js", "src/sw.extra.js"],
-        languageOptions: { globals: { ...globals.serviceworker, __ASSETS__: "readonly", __OFFLINE__: "readonly" } }
+        languageOptions: { globals: { ...globals.serviceworker, __ASSETS__: "readonly", __OFFLINE__: "readonly", __BYPASS__: "readonly" } }
     }
 ];

@@ -49,11 +49,19 @@ export function createI18n({ messages, defaultLang = "ar", fallback = "en", stor
         return defaultLang in messages ? defaultLang : languages[0];
     };
 
+    /** Sets <html lang dir> and swaps <link id="app-css"> between app.css and app.rtl.css (keeping ?v=). */
     const applyDocument = () => {
-        const html = globalThis.document?.documentElement;
+        const doc = globalThis.document;
+        const html = doc?.documentElement;
         if (!html) return;
         html.lang = lang;
         html.dir = info(lang).dir;
+        const css = doc.getElementById?.("app-css");
+        const href = css?.getAttribute("href");
+        if (href) {
+            const next = href.replace(/app(\.rtl)?\.css/, info(lang).dir === "rtl" ? "app.rtl.css" : "app.css");
+            if (next !== href) css.setAttribute("href", next);
+        }
     };
 
     /** Translates [data-i18n] text and [data-i18n-<attr>] attributes under root. */
