@@ -1,12 +1,12 @@
+# Managed by Foundation — extra entries go in foundation.json "gitignore".
 node_modules/
 dist/
-*.log
 .env
-.env.*
+_to_delete/
+.env.local
+*.log
 .DS_Store
 Thumbs.db
-# Data left on disk by Pocket 1.x: personal, never commit.
-api/config.local.php
-api/var/
-*.sqlite
-dist.zip
+.idea/
+.vscode/
+Claude outputs/

@@ -1,26 +1,16 @@
-# Editor and OS conventions. `.gitattributes` normalises line endings for git;
-# this file tells the editor what the working tree is supposed to look like.
-#
-# 4 spaces, LF, UTF-8 — the shape
-# the code is already written in.
-
+# Managed by Foundation — do not edit in the project.
 root = true
 
 [*]
 charset = utf-8
 end_of_line = lf
-indent_style = space
-indent_size = 4
 insert_final_newline = true
 trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
 
-[*.{json,yml,yaml,md,webmanifest}]
+[*.{json,yml,yaml,webmanifest,md,twig,html,scss}]
 indent_size = 2
 
 [*.md]
-# Two trailing spaces are a line break in Markdown, and stripping them would
-# silently rewrite the document.
 trim_trailing_whitespace = false
-
-[Makefile]
-indent_style = tab

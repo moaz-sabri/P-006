@@ -1,5 +1,5 @@
 import { h } from "./dom.js";
-import { t } from "../i18n/index.js";
+import { t } from "../i18n.js";
 import { attachPopover } from "./popover.js";
 
 // items: { label, icon, onclick } — falsy entries are skipped.

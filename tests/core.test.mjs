@@ -4,7 +4,7 @@ import { parseAmount } from "../src/js/domain/money.js";
 import { addMonths } from "../src/js/domain/dates.js";
 import { nextDue, occurrence } from "../src/js/domain/recurrence.js";
 import { balance, debtStatus, reminders, totals } from "../src/js/domain/finance.js";
-import { openMemory } from "../src/js/data/memory.js";
+import { openMemory } from "../src/js/repositories/memory.js";
 import { createFinanceService } from "../src/js/services/finance.js";
 import { demoOps } from "../src/js/services/demo.js";
 import { exportJSON, importJSON, exportCSV } from "../src/js/services/backup.js";

@@ -1,5 +1,5 @@
 import { h } from "../dom.js";
-import { t } from "../../i18n/index.js";
+import { t } from "../../i18n.js";
 import { today, daysBetween } from "../../domain/dates.js";
 import { nextDue, monthlyEquivalent } from "../../domain/recurrence.js";
 import { money, card, list, row, stat, dateText, signedAmount } from "../components.js";

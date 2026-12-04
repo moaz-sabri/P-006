@@ -1,5 +1,5 @@
 import { h } from "../dom.js";
-import { t } from "../../i18n/index.js";
+import { t } from "../../i18n.js";
 import { card, helpCard, list, row, button } from "../components.js";
 import { tip } from "../tip.js";
 import { menu } from "../menu.js";

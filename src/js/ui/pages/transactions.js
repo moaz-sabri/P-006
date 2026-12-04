@@ -1,5 +1,5 @@
 import { h } from "../dom.js";
-import { t, locale } from "../../i18n/index.js";
+import { t, locale } from "../../i18n.js";
 import { today, monthOf, shiftMonth, fromISO } from "../../domain/dates.js";
 import { totals, inMonth } from "../../domain/finance.js";
 import { money, card, list, stat } from "../components.js";

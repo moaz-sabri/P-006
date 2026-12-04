@@ -1,5 +1,5 @@
 import { h } from "./dom.js";
-import { t, locale } from "../i18n/index.js";
+import { t, locale } from "../i18n.js";
 import { formatMoney } from "../domain/money.js";
 import { fromISO } from "../domain/dates.js";
 

@@ -1,5 +1,11 @@
 # Changelog
 
+
+## [Unreleased]
+### Changed
+- Foundation Standard v2: `src/js/data/` → `src/js/repositories/`, icons → `public/icons/`, translations → `src/i18n/{ar,en}.json` (guide structure in `ui/help-topics.js`).
+- Shared Foundation modules for i18n, theme and the service worker; the notification click handler moved to `src/sw.extra.js`.
+- Docker: `node-006` + `web-006` (nginx) on port 8006.
 ## 1.1.0 — 2026-12-01
 - Shopping basket: editable catalog by group, shopping list with optional quantity
 - Buying can record an expense (amount optional)

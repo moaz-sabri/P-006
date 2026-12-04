@@ -1,5 +1,5 @@
 import { h } from "../dom.js";
-import { t } from "../../i18n/index.js";
+import { t } from "../../i18n.js";
 import { debtStatus, debtSummary } from "../../domain/finance.js";
 import { money, card, list, row, stat, bar, dateText, empty } from "../components.js";
 import { menu } from "../menu.js";

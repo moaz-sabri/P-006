@@ -1,8 +1,9 @@
 {
-  "name": "pocket",
+  "name": "p-006-pocket",
   "version": "1.1.0",
-  "description": "Local-first personal and family money tracker: income, expenses, debts, subscriptions, budgets and reports. No account, no server.",
   "private": true,
+  "type": "module",
+  "description": "Local-first personal and family money tracker: income, expenses, debts, subscriptions, budgets and reports. No account, no server.",
   "license": "AGPL-3.0-or-later",
   "author": {
     "name": "TAM — Sabri",
@@ -12,23 +13,22 @@
     "type": "git",
     "url": "git+https://github.com/moaz-sabri/P-006.git"
   },
-  "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "scripts": {
+    "dev": "node scripts/serve.mjs",
     "build": "node scripts/build.mjs",
-    "start": "node scripts/serve.mjs",
-    "dev": "node scripts/serve.mjs --watch",
+    "test": "eslint src tests scripts && node --test \"tests/**/*.test.mjs\"",
     "lint": "eslint src tests scripts",
-    "test": "eslint src tests scripts && node --test tests/*.test.mjs"
+    "check": "node scripts/check.mjs"
   },
   "devDependencies": {
     "bootstrap": "5.3",
-    "esbuild": "^0.28.2",
-    "eslint": "^9.39.5",
-    "globals": "^17.14.0",
-    "rtlcss": "^4.4.0",
-    "sass": "^1.108.2"
+    "esbuild": "^0.25.0",
+    "eslint": "^9.17.0",
+    "globals": "^15.14.0",
+    "rtlcss": "^4.3.0",
+    "sass": "^1.83.0"
   }
 }

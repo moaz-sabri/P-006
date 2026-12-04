@@ -12,23 +12,22 @@ Local-first personal and family money tracker. No account, no server, no trackin
 - نسخ احتياطي JSON وتصدير CSV
 
 ## التشغيل — Quick start
-```bash
-npm ci
-npm run dev          # http://127.0.0.1:8036
-```
-يتطلب Node.js 20 أو أحدث. للمنفذ: `PORT=9000 npm start`.
 
-للتطوير دون تثبيت Node: `docker compose up` (للتطوير المحلي فقط).
+| الطريقة | الأمر | العنوان |
+|---|---|---|
+| تطوير — Dev | `npm install && npm run dev` | http://127.0.0.1:8006 |
+| Docker | `docker compose up -d` | http://127.0.0.1:8006 |
+| نشر — Deploy | `npm ci && npm run build` ← ارفع `dist/` | أي استضافة ثابتة |
 
-**النشر:** `npm run build` ثم ارفع محتويات `dist/` إلى أي استضافة — [التفاصيل](docs/DEPLOY.md).
+الأوامر الموحّدة: `npm run dev` · `npm run build` · `npm test` · `npm run check`.
 
 ## بياناتك
 محفوظة في IndexedDB داخل **هذا المتصفح وهذا العنوان** فقط، **وغير مشفرة**. مسح بيانات المتصفح يمسحها، لذا خذ نسخة احتياطية من الإعدادات بانتظام.
 
 ## التوثيق
 - [دليل المستخدم](docs/USER_GUIDE.md)
-- [البنية — Architecture](docs/ARCHITECTURE.md)
-- [خارطة الطريق — Roadmap](ROADMAP.md)
+- [البنية — Architecture](docs/ARCHITECTURE.md) · [التطوير — Development](docs/DEVELOPMENT.md) · [النشر — Deployment](docs/DEPLOYMENT.md)
+- [خارطة الطريق — Roadmap](docs/ROADMAP.md)
 - [المساهمة — Contributing](CONTRIBUTING.md)
 - [سجل التغييرات — Changelog](CHANGELOG.md)
 

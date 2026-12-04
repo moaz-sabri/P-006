@@ -1,7 +1,7 @@
 // The app's forms. Each returns nothing; saving refreshes the current page.
 import { openForm } from "./form.js";
 import { h } from "./dom.js";
-import { t } from "../i18n/index.js";
+import { t } from "../i18n.js";
 import { today } from "../domain/dates.js";
 import { FREQUENCIES } from "../domain/recurrence.js";
 

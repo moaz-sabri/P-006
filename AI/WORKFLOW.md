@@ -1,54 +1,22 @@
-# Workflow — Pocket (P-006)
+<!-- Managed by Foundation (kit/common/AI/WORKFLOW.md) — identical in every project. Change it in Foundation only. -->
+# WORKFLOW — طريقة العمل
 
-## Quick start
-```bash
-npm ci
-npm run dev          # http://127.0.0.1:8036
-```
-Different port: `PORT=9000 npm start`. Without installing Node locally:
-`docker compose up` (dev only — never used in production).
+## مهمة عادية (ميزة / إصلاح)
+1. **افهم**: اقرأ `AI/PROJECT.md` وحدد الطبقة (ui / services / repositories / domain — أو Controller / Service / Repository).
+2. **خطط**: اكتب الخطوات باختصار. إن كانت المهمة تمس ملفاً مُداراً أو مكتبة جديدة → توقف واطلب قراراً عاماً.
+3. **نفّذ** على خطوات صغيرة، كل خطوة قابلة للتشغيل.
+4. **ترجم**: أي نص جديد → مفتاح في كل ملفات `src/i18n/`.
+5. **تحقق**: `npm run check` → `npm test` → `npm run build`.
+6. **وثّق**: `CHANGELOG.md` (قسم Unreleased) + docs عند تغيّر السلوك.
+7. **Commit**: Conventional Commits — `feat:`, `fix:`, `refactor:`, `docs:`, `chore:`.
 
-## Tests
-```bash
-npm test             # eslint + logic tests
-npm run build        # dist/
-```
+## قرار عام (يمس كل المشاريع)
+1. اكتب `decisions/NNNN-title.md` في Foundation (السياق، القرار، الأثر على كل مشروع).
+2. حدّث `STANDARD.md` و/أو `kit/`.
+3. ارفع `STANDARD_VERSION` (SemVer) في `STANDARD.md` و`tools/projects.json`.
+4. `node tools/sync.mjs` ثم `node tools/audit.mjs` — صفر مخالفات قبل الإغلاق.
 
-## Docker (dev-only, renamed this pass)
-| Role | Service key | Container name |
-|---|---|---|
-| Live-source dev server | `dev-006` | `dev-006` |
-
-```bash
-docker compose up           # starts dev-006
-docker compose config       # CI validates syntax this way — no runtime service in prod
-```
-
-## Production deployment (no Docker, no server)
-```bash
-npm ci && npm run build
-```
-Upload the contents of `dist/` to any static host — shared hosting via FTP,
-Apache, Nginx, GitHub Pages, Netlify, Cloudflare Pages. Works at the domain
-root or inside a subfolder. Requires HTTPS (outside localhost) for offline
-support, install, and notifications to work. See `docs/DEPLOY.md`.
-
-## What this pass changed (2026-12-04)
-- **Docker service renaming** to Foundation's `{service}-{project_id}`
-  convention: `dev` → `dev-006` in `docker-compose.yml`, with an explicit
-  `container_name` added to match. This is the only Docker service in the
-  repo and it is dev-only by design (production has no Docker, no server —
-  see `docs/ARCHITECTURE.md` and `docs/DEPLOY.md`).
-- Added this `AI/` folder. No security, i18n, testing, or structural
-  changes were needed — this project already meets Foundation's
-  applicable standards (see `AI/PROJECT.md`'s comparison table).
-- Flagged (not removed) an apparently-unused `api/var/` folder
-  (`sync.sqlite` + `.htaccess`) that nothing in the codebase references —
-  see the observation in `AI/PROJECT.md`.
-
-## Verify on your own machine
-```bash
-cd C:\Users\GySab\Desktop\P-006
-docker compose up            # dev-006, http://127.0.0.1:8036
-npm test && npm run build
-```
+## الإصدار
+1. `npm run check && npm test && npm run build`
+2. ارفع `version` في `package.json`، انقل Unreleased في `CHANGELOG.md` إلى رقم الإصدار.
+3. `git tag vX.Y.Z`

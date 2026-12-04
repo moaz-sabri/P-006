@@ -1,0 +1,15 @@
+{
+  "standard": "2.0.0",
+  "id": "006",
+  "name": "pocket",
+  "title": "Pocket",
+  "type": "frontend",
+  "languages": ["ar", "en"],
+  "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+  "build": {
+    "root": "dist",
+    "js": { "src/js/main.js": "app.js" },
+    "css": { "src/sass/app.scss": "app.css" },
+    "html": ["src/index.html"]
+  }
+}
