@@ -1,15 +1,5 @@
-import { h } from "./dom.js";
+// The Foundation menu with this app's label.
+import { menu as baseMenu } from "../foundation/ui/menu.js";
 import { t } from "../i18n.js";
-import { attachPopover } from "./popover.js";
 
-// items: { label, icon, onclick } — falsy entries are skipped.
-export function menu(items, { label, text } = {}) {
-    const list = h("div.menu", { role: "menu" }, items.filter(Boolean).map(item =>
-        h("button.menu-item", { type: "button", role: "menuitem", onclick: () => { list.hidePopover(); item.onclick(); } },
-            h("span.menu-icon", { "aria-hidden": "true" }, item.icon), item.label)));
-    const trigger = h(text ? "button.btn.btn-outline-primary" : "button.icon-btn",
-        { type: "button", "aria-haspopup": "menu", "aria-label": label ?? t("actions") },
-        text ? `${text} ▾` : "⋯");
-    attachPopover(trigger, list, () => list.querySelector("button")?.focus({ preventScroll: true }));
-    return h("div.menu-wrap", {}, trigger, list);
-}
+export const menu = (items, options = {}) => baseMenu(items, { label: t("actions"), ...options });

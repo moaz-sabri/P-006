@@ -1,8 +1,7 @@
-# Security Policy
+<!-- Managed by Foundation — identical in every project. -->
+# الأمان — Pocket
 
-Report vulnerabilities privately through <https://moazsabri.org>, not in a public issue. Include steps to reproduce, version and browser.
-
-## Model
-- Data stays in the browser's IndexedDB; the app makes no external requests.
-- Data and backup files are **not encrypted**. Anyone with access to your browser profile or backup file can read them.
-- In scope: script injection, CSV injection, import validation, service worker caching, deployment config.
+- أبلغ عن أي ثغرة برسالة خاصة لصاحب المستودع، لا بـ issue عامة.
+- لا أسرار في Git: القيم الحساسة في `.env` فقط (`.env.example` بلا قيم حقيقية).
+- ترويسات الأمان و CSP: `docker/nginx/default.conf` (و`app/Config/app.php` في full-stack).
+- نص المستخدم يُدرج كنص دائماً (`h()` من `src/js/foundation/ui/dom.js`)، لا `innerHTML`.

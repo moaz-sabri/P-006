@@ -1,4 +1,4 @@
-import { h } from "../dom.js";
+import { h } from "../../foundation/ui/dom.js";
 import { t } from "../../i18n.js";
 import { card, helpCard, list, row, button } from "../components.js";
 import { tip } from "../tip.js";

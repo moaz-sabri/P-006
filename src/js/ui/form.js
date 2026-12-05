@@ -1,5 +1,5 @@
 // A modal form built from field descriptions, on the native <dialog>.
-import { h } from "./dom.js";
+import { h } from "../foundation/ui/dom.js";
 import { t } from "../i18n.js";
 import { ValidationError } from "../domain/schema.js";
 import { parseAmount, toInput } from "../domain/money.js";

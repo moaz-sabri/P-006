@@ -1,8 +1,8 @@
 // The "?" next to a title: a short explanation, with a link to the full guide.
-import { h } from "./dom.js";
+import { h } from "../foundation/ui/dom.js";
 import { t } from "../i18n.js";
 import { TOPICS } from "./help-topics.js";
-import { attachPopover } from "./popover.js";
+import { attachPopover } from "../foundation/ui/popover.js";
 
 export function tip(id, { link = true } = {}) {
     const topic = TOPICS.find(x => x.id === id);

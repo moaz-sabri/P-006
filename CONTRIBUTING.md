@@ -1,18 +1,9 @@
-# Contributing
+<!-- Managed by Foundation — identical in every project. -->
+# المساهمة — Pocket
 
-Keep Pocket small, local-first and correct. Open an issue before large changes.
-
-```bash
-npm ci
-npm test
-npm run dev
-```
-
-- Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-- Behaviour changes come with a test.
-- User-facing text goes in `src/i18n/ar.json` and `src/i18n/en.json` (same keys — `npm run check` refuses a gap).
-- Check your change in RTL, LTR, dark mode and a narrow screen.
-- No runtime dependencies, analytics or required network access.
-- Flow: fork → branch → tests → pull request. Contributions are licensed AGPL-3.0-or-later.
-
-Be respectful. العربية أو English كلاهما مرحب به في النقاشات.
+1. اقرأ `AI/RULES.md` و`docs/ARCHITECTURE.md`.
+2. فرع من `main`: `feat/…` · `fix/…` · `docs/…`.
+3. نفّذ التغيير مع اختبار، وكل نص جديد في كل ملفات `src/i18n/`.
+4. قبل الـ Commit: `npm run check && npm test && npm run build`.
+5. Commit بصيغة Conventional Commits (`feat:`, `fix:`, `refactor:`, `docs:`, `chore:`) وحدّث `CHANGELOG.md`.
+6. الملفات المُدارة (انظر `AI/RULES.md`) تتغير في Foundation فقط.

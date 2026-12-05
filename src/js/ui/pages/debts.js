@@ -1,4 +1,4 @@
-import { h } from "../dom.js";
+import { h } from "../../foundation/ui/dom.js";
 import { t } from "../../i18n.js";
 import { debtStatus, debtSummary } from "../../domain/finance.js";
 import { money, card, list, row, stat, bar, dateText, empty } from "../components.js";

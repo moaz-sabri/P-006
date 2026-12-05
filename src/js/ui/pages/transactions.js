@@ -1,4 +1,4 @@
-import { h } from "../dom.js";
+import { h } from "../../foundation/ui/dom.js";
 import { t, locale } from "../../i18n.js";
 import { today, monthOf, shiftMonth, fromISO } from "../../domain/dates.js";
 import { totals, inMonth } from "../../domain/finance.js";

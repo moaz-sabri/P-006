@@ -4,7 +4,6 @@ import { createFinanceService } from "./services/finance.js";
 import { setLang, getLang, dir, t } from "./i18n.js";
 import { reminders } from "./domain/finance.js";
 import { today } from "./domain/dates.js";
-import { h } from "./ui/dom.js";
 import { toast } from "./ui/components.js";
 import { transactionForm, debtForm } from "./ui/forms.js";
 import { watchInstall } from "./ui/install.js";
@@ -17,10 +16,14 @@ import { reports } from "./ui/pages/reports.js";
 import { settings } from "./ui/pages/settings.js";
 import { help } from "./ui/pages/help.js";
 import { tip } from "./ui/tip.js";
+import { icon } from "./foundation/ui/icons.js";
+import { navLink, pageHead } from "./foundation/ui/components.js";
 import { createTheme } from "./foundation/theme.js";
 import { registerPwa } from "./foundation/pwa.js";
 
 const PAGES = { dashboard, transactions, shopping, recurring, debts, reports, settings, help };
+// Icons of the nav (shared Foundation set).
+const ICONS = { dashboard: "home", transactions: "swap", shopping: "cart", recurring: "repeat", debts: "wallet", reports: "chart", settings: "settings" };
 // The guide topic behind each page's "?". Help itself sits in the header, not in the tabs.
 const PAGE_TIPS = { dashboard: "start", transactions: "transactions", shopping: "shopping", recurring: "recurring", debts: "debts", reports: "reports", settings: "data" };
 // Targets of the manifest shortcuts: #add-…
@@ -54,14 +57,14 @@ async function start() {
     ctx.render = () => {
         const name = current();
         document.getElementById("nav").replaceChildren(...Object.keys(PAGES).filter(key => key !== "help").map(key =>
-            h("a.nav-link", { href: `#${key}`, class: key === name ? "active" : "", "aria-current": key === name && "page" }, t(key))));
+            navLink(`#${key}`, t(key), icon(ICONS[key]), key === name)));
         document.title = `${t(name)} · Pocket`;
         const helpLink = document.getElementById("help-link");
         helpLink.textContent = dir() === "rtl" ? "؟" : "?";
         helpLink.setAttribute("aria-label", t("help"));
         helpLink.classList.toggle("active", name === "help");
         document.getElementById("main").replaceChildren(
-            h("h1.h4.mb-3", {}, t(name), " ", PAGE_TIPS[name] && tip(PAGE_TIPS[name])), ...[PAGES[name](ctx)].flat(Infinity).filter(Boolean));
+            pageHead(t(name), PAGE_TIPS[name] && tip(PAGE_TIPS[name])), ...[PAGES[name](ctx)].flat(Infinity).filter(Boolean));
         const topic = name === "help" && document.getElementById(`help-${location.hash.split("/")[1]}`);
         if (topic) topic.scrollIntoView({ block: "center" });
         else if (name !== shown) scrollTo(0, 0);

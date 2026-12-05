@@ -7,7 +7,7 @@ const done = req => new Promise((resolve, reject) => {
     req.onerror = () => reject(req.error);
 });
 
-export async function openIdb(name = "pocket") {
+export async function openIdb(name = "p006") {
     const req = indexedDB.open(name, 2);
     // Schema changes: bump the version. Missing stores are created for old and new databases.
     // (Version 2 added the shopping stores.)

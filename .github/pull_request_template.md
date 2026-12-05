@@ -1,10 +1,7 @@
-**What this changes and why**
+<!-- Managed by Foundation -->
+## ماذا ولماذا
 
-Closes #
-
-- [ ] `npm test` and `npm run build` pass
-- [ ] Behaviour changes have a test
-- [ ] New text is in both Arabic and English
-- [ ] Checked RTL, LTR, dark mode and a narrow screen
-- [ ] No runtime dependency, analytics or required network access
-- [ ] `CHANGELOG.md` updated
+## التحقق
+- [ ] `npm run check && npm test && npm run build`
+- [ ] جُرّب بالعربية والإنجليزية، فاتح وداكن، جوال وكمبيوتر
+- [ ] `CHANGELOG.md` محدّث

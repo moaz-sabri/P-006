@@ -1,4 +1,4 @@
-import { h } from "../dom.js";
+import { h } from "../../foundation/ui/dom.js";
 import { t } from "../../i18n.js";
 import { CURRENCIES, decimalsOf, parseAmount, toInput, formatMoney } from "../../domain/money.js";
 import { today } from "../../domain/dates.js";
