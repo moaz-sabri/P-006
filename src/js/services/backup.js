@@ -1,6 +1,17 @@
 // Backup = plain JSON. Import validates everything first, then replaces atomically.
 import { clean, STORES } from "../domain/schema.js";
+import { isDate } from "../domain/dates.js";
+import { MAX_AMOUNT } from "../domain/money.js";
 import { DEFAULT_SETTINGS } from "./finance.js";
+
+// Imported settings are kept only when the value itself is valid, not just its type.
+const VALID = {
+    lang: v => ["ar", "en"].includes(v),
+    theme: v => ["auto", "light", "dark"].includes(v),
+    currency: v => /^[A-Z]{3}$/.test(v),
+    openingBalance: v => Number.isSafeInteger(v) && Math.abs(v) <= MAX_AMOUNT,
+    lastBackup: v => v === "" || isDate(v)
+};
 
 export const exportJSON = data => JSON.stringify(
     { app: "pocket", version: 1, exportedAt: new Date().toISOString(), ...data }, null, 2);
@@ -18,16 +29,17 @@ export async function importJSON(db, text) {
     }
     const s = file.settings ?? {};
     const settings = { ...DEFAULT_SETTINGS };
-    for (const key of Object.keys(settings)) if (typeof s[key] === typeof settings[key]) settings[key] = s[key];
-    if (!/^[A-Z]{3}$/.test(settings.currency)) settings.currency = DEFAULT_SETTINGS.currency;
+    for (const key of Object.keys(settings)) {
+        if (typeof s[key] === typeof settings[key] && (!VALID[key] || VALID[key](s[key]))) settings[key] = s[key];
+    }
     ops.push({ store: "settings", put: { ...settings, id: "app" } });
     await db.commit(ops);
 }
 
-// Cells starting with = + - @ are neutralised so a spreadsheet never runs them.
+// Cells starting with = + - @ (also after spaces, or full-width) are neutralised so a spreadsheet never runs them.
 function cell(value) {
     const s = String(value ?? "");
-    return `"${(/^[=+\-@\t\r]/.test(s) ? `'${s}` : s).replace(/"/g, '""')}"`;
+    return `"${(/^(\s*[=+\-@\uFF1D\uFF0B\uFF0D\uFF20]|[\t\r\n])/.test(s) ? `'${s}` : s).replace(/"/g, '""')}"`;
 }
 
 export function exportCSV({ transactions, categories, members }, toAmount) {

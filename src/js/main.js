@@ -21,18 +21,19 @@ import { navLink, pageHead } from "./foundation/ui/components.js";
 import { createTheme } from "./foundation/theme.js";
 import { registerPwa } from "./foundation/pwa.js";
 
-const PAGES = { dashboard, transactions, shopping, recurring, debts, reports, settings, help };
+// Maps, not objects: the URL hash must never reach inherited keys such as "constructor".
+const PAGES = new Map(Object.entries({ dashboard, transactions, shopping, recurring, debts, reports, settings, help }));
 // Icons of the nav (shared Foundation set).
 const ICONS = { dashboard: "home", transactions: "swap", shopping: "cart", recurring: "repeat", debts: "wallet", reports: "chart", settings: "settings" };
 // The guide topic behind each page's "?". Help itself sits in the header, not in the tabs.
 const PAGE_TIPS = { dashboard: "start", transactions: "transactions", shopping: "shopping", recurring: "recurring", debts: "debts", reports: "reports", settings: "data" };
 // Targets of the manifest shortcuts: #add-…
-const QUICK = {
+const QUICK = new Map(Object.entries({
     "add-expense": ctx => transactionForm(ctx, { type: "expense" }),
     "add-income": ctx => transactionForm(ctx, { type: "income" }),
     "add-i-owe": ctx => debtForm(ctx, { direction: "i_owe" }),
     "add-owed-to-me": ctx => debtForm(ctx, { direction: "owed_to_me" })
-};
+}));
 const appTheme = createTheme();
 
 async function start() {
@@ -41,7 +42,7 @@ async function start() {
     const ctx = { db, service, data: null };
     const current = () => {
         const name = location.hash.slice(1).split("/")[0];
-        return PAGES[name] ? name : "dashboard";
+        return PAGES.has(name) ? name : "dashboard";
     };
 
     function applyAppearance() {
@@ -56,7 +57,7 @@ async function start() {
     let shown = "";
     ctx.render = () => {
         const name = current();
-        document.getElementById("nav").replaceChildren(...Object.keys(PAGES).filter(key => key !== "help").map(key =>
+        document.getElementById("nav").replaceChildren(...[...PAGES.keys()].filter(key => key !== "help").map(key =>
             navLink(`#${key}`, t(key), icon(ICONS[key]), key === name)));
         document.title = `${t(name)} · Pocket`;
         const helpLink = document.getElementById("help-link");
@@ -64,7 +65,7 @@ async function start() {
         helpLink.setAttribute("aria-label", t("help"));
         helpLink.classList.toggle("active", name === "help");
         document.getElementById("main").replaceChildren(
-            pageHead(t(name), PAGE_TIPS[name] && tip(PAGE_TIPS[name])), ...[PAGES[name](ctx)].flat(Infinity).filter(Boolean));
+            pageHead(t(name), PAGE_TIPS[name] && tip(PAGE_TIPS[name])), ...[PAGES.get(name)(ctx)].flat(Infinity).filter(Boolean));
         const topic = name === "help" && document.getElementById(`help-${location.hash.split("/")[1]}`);
         if (topic) topic.scrollIntoView({ block: "center" });
         else if (name !== shown) scrollTo(0, 0);
@@ -84,7 +85,7 @@ async function start() {
     await ctx.seed();
     await ctx.refresh();
     const quick = () => {
-        const action = QUICK[location.hash.slice(1)];
+        const action = QUICK.get(location.hash.slice(1));
         if (!action) return;
         history.replaceState(null, "", "#dashboard");
         ctx.render();

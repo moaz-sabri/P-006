@@ -133,3 +133,15 @@ test("demo data is valid and can be loaded", async () => {
     assert.ok(data.transactions.length > 80);
     assert.equal(data.debts.length, 3);
 });
+
+test("crafted backups and rules stay harmless", async () => {
+    const { db, s } = await setup();
+    assert.equal(nextDue({ ...rule, frequency: "weekly", since: "9999-12-31" }, []), null);
+    const file = JSON.parse(exportJSON(await s.load()));
+    file.settings = { lang: "constructor", theme: "x", currency: "usd", openingBalance: 1.5, lastBackup: "soon" };
+    await importJSON(db, JSON.stringify(file));
+    const { settings } = await s.load();
+    assert.deepEqual([settings.lang, settings.theme, settings.currency, settings.openingBalance, settings.lastBackup], ["ar", "auto", "EUR", 0, ""]);
+    const csv = exportCSV({ transactions: [{ date: "2026-01-01", type: "expense", title: " =1+1", amount: 1, note: "" }], categories: [], members: [] }, x => x);
+    assert.ok(csv.includes(`"' =1+1"`));
+});

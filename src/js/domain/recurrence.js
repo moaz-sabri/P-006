@@ -4,6 +4,8 @@ import { addDays, addMonths } from "./dates.js";
 
 export const FREQUENCIES = ["weekly", "monthly", "quarterly", "yearly"];
 const MONTHS = { monthly: 1, quarterly: 3, yearly: 12 };
+// About 190 years of weekly dates: a broken or crafted rule can never freeze the app.
+const MAX_OCCURRENCES = 10_000;
 
 // Always computed from the start date, so a 31st never drifts to the 28th.
 export function occurrence(rule, index) {
@@ -24,11 +26,12 @@ export function lastSettled(rule, transactions) {
 export function nextDue(rule, transactions) {
     const settled = new Set(rule.skipped ?? []);
     for (const t of transactions) if (t.recurringId === rule.id) settled.add(t.occurrence);
-    for (let i = 0; ; i++) {
+    for (let i = 0; i < MAX_OCCURRENCES; i++) {
         const date = occurrence(rule, i);
         if (rule.endDate && date > rule.endDate) return null;
         if (!settled.has(date) && date > (rule.since ?? "")) return date;
     }
+    return null;
 }
 
 export function monthlyEquivalent(rule) {
