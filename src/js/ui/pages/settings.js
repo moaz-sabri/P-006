@@ -10,6 +10,7 @@ import { card, helpCard, list, row, button, toast, dateText } from "../component
 import { tip } from "../tip.js";
 import { menu } from "../menu.js";
 import { categoryForm, memberForm, editItem, removeItem } from "../forms.js";
+import { accountCard } from "../account.js";
 
 function download(name, content, type) {
     const url = URL.createObjectURL(new Blob([content], { type }));
@@ -22,6 +23,8 @@ const labelled = (label, control) => h("label.form-label.d-block.mb-3", {}, labe
 export function settings(ctx) {
     const { data, service, db } = ctx;
     const s = data.settings;
+    // Signed in, a restore or wipe reaches the account and the other devices too.
+    const synced = Boolean(ctx.account.user);
     const save = patch => ctx.run(() => service.saveSettings(patch));
     const select = (label, value, options, onchange) => labelled(label,
         h("select.form-select.mt-1", { value, onchange: e => onchange(e.target.value, e.target) }, options.map(([v, text]) => h("option", { value: v }, text))));
@@ -31,7 +34,7 @@ export function settings(ctx) {
         type: "file", accept: "application/json,.json",
         onchange: async e => {
             const [chosen] = e.target.files;
-            if (chosen && confirm(t("confirmRestore"))) {
+            if (chosen && confirm(t(synced ? "confirmRestoreSynced" : "confirmRestore"))) {
                 await ctx.run(async () => { await importJSON(db, await chosen.text()); await ctx.seed(); toast(t("restored")); });
             }
             e.target.value = "";
@@ -63,6 +66,7 @@ export function settings(ctx) {
                     onchange: async e => save({ notify: e.target.checked && await Notification.requestPermission() === "granted" })
                 }),
                 h("label.form-check-label", { for: "notify" }, t("notify")))),
+        accountCard(ctx),
         canInstall() && helpCard(t("install"), tip("install"), button(t("install"), async () => { await install(); ctx.render(); }, "primary")),
         helpCard(t("categories"), tip("categories"),
             list(data.categories.map(c => row({
@@ -90,7 +94,7 @@ export function settings(ctx) {
                     await db.commit(demoOps(decimalsOf(s.currency)));
                     toast(t("saved"));
                 }) },
-                { label: t("wipe"), icon: "✕", onclick: () => confirm(t("confirmWipe")) && ctx.run(async () => {
+                { label: t("wipe"), icon: "✕", onclick: () => confirm(t(synced ? "confirmWipeSynced" : "confirmWipe")) && ctx.run(async () => {
                     await db.commit([...STORES, "settings"].map(store => ({ store, clear: true })));
                     await ctx.seed();
                 }) }

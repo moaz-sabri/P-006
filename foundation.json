@@ -1,20 +1,23 @@
 {
-  "standard": "2.2.0",
+  "standard": "2.3.0",
   "id": "006",
   "name": "pocket",
   "title": "Pocket",
-  "type": "frontend",
-  "tagline": "مصروف البيت والعائلة على جهازك. بلا حساب، بلا خادم.",
-  "description": "متتبع مالي محلي (PWA): الدخل والمصروف والديون والاشتراكات والميزانيات والتقارير وسلة التسوق. كل البيانات في المتصفح (IndexedDB).",
+  "type": "full-stack",
+  "tagline": "مصروف البيت والعائلة على جهازك، بلا حساب. ومع حساب TAM اختياري يتزامن بين أجهزتك.",
+  "description": "متتبع مالي Local-First (PWA): الدخل والمصروف والديون والاشتراكات والميزانيات والتقارير وسلة التسوق. يعمل كاملاً في المتصفح (IndexedDB) بلا حساب؛ ومن يسجّل الدخول عبر TAM تتزامن بياناته بين أجهزته.",
   "features": [
     "حركات دخل ومصروف بتصنيفات وأفراد العائلة",
     "اشتراكات والتزامات متكررة مع تذكير",
     "ديون لي وعليّ مع الدفعات",
     "ميزانيات شهرية وتقارير لآخر 6 أشهر",
     "سلة تسوق بكتالوج قابل للتعديل",
-    "نسخ احتياطي JSON وتصدير CSV"
+    "نسخ احتياطي JSON وتصدير CSV",
+    "دخول اختياري عبر TAM ومزامنة بين الأجهزة (آخر تعديل يفوز)"
   ],
-  "addons": [],
+  "addons": [
+    "Backend: PHP + Twig + Eloquent + MySQL (الدخول عبر TAM والمزامنة فقط)"
+  ],
   "languages": [
     "ar",
     "en"
@@ -24,15 +27,25 @@
   },
   "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
   "build": {
-    "root": "dist",
+    "root": "public",
     "js": {
       "src/js/main.js": "app.js"
     },
     "css": {
       "src/sass/app.scss": "app.css"
     },
-    "html": [
-      "src/index.html"
+    "pages": [
+      "/"
+    ],
+    "swBypass": [
+      "/api/",
+      "/auth/"
     ]
-  }
+  },
+  "docker": {
+    "redis": false
+  },
+  "gitignore": [
+    "/private/"
+  ]
 }

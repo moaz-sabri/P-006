@@ -20,6 +20,10 @@ import { icon } from "./foundation/ui/icons.js";
 import { navLink, pageHead } from "./foundation/ui/components.js";
 import { createTheme } from "./foundation/theme.js";
 import { registerPwa } from "./foundation/pwa.js";
+import { STORES, clean } from "./domain/schema.js";
+import { cleanSettings } from "./services/backup.js";
+import { tracked, createSync } from "./services/sync.js";
+import * as account from "./services/account.js";
 
 // Maps, not objects: the URL hash must never reach inherited keys such as "constructor".
 const PAGES = new Map(Object.entries({ dashboard, transactions, shopping, recurring, debts, reports, settings, help }));
@@ -35,11 +39,30 @@ const QUICK = new Map(Object.entries({
     "add-owed-to-me": ctx => debtForm(ctx, { direction: "owed_to_me" })
 }));
 const appTheme = createTheme();
+// Synced with the account: the records, and settings (currency and opening balance are data).
+const SYNCED = [...STORES, "settings"];
+const SYNC_DELAY = 2000;
+const SYNC_EVERY = 60000;
+const AUTH_ERRORS = ["state", "failed", "unavailable", "expired", "denied"];
 
 async function start() {
-    const db = await openIdb();
+    const store = await openIdb();
+    const local = tracked(store, { stores: SYNCED });
+    const sync = createSync({ store, api: account.api, stores: SYNCED, clean: (s, data) => s === "settings" ? cleanSettings(data) : clean(s, data) });
+    let syncTimer = 0;
+    // Every committed change is noted for sync, and synced soon when signed in.
+    const db = {
+        all: store.all,
+        commit: async ops => {
+            if (await local.commit(ops) && ctx.account.user) {
+                clearTimeout(syncTimer);
+                syncTimer = setTimeout(runSync, SYNC_DELAY);
+            }
+        }
+    };
     const service = createFinanceService(db);
-    const ctx = { db, service, data: null };
+    const ctx = { db, service, data: null, account: { enabled: false, user: null, offline: false, pending: 0, lastSync: 0 } };
+    const idle = () => !document.querySelector("dialog[open]");
     const current = () => {
         const name = location.hash.slice(1).split("/")[0];
         return PAGES.has(name) ? name : "dashboard";
@@ -82,6 +105,77 @@ async function start() {
     };
     ctx.seed = () => service.seed(id => t(`cat_${id}`));
 
+    // Optional account: pull/push now and then; the app never waits for it.
+    async function syncState() {
+        ctx.account.pending = await sync.pending();
+        ctx.account.lastSync = (await sync.meta()).at;
+    }
+    async function runSync(manual = false) {
+        if (!ctx.account.user) return;
+        let applied = false;
+        try {
+            const result = await sync.sync();
+            ctx.account.offline = false;
+            if (result?.rejected.length) toast(t("sync.limit", result.rejected.length), true);
+            else if (manual) toast(t("sync.done"));
+            applied = Boolean(result?.applied);
+        } catch (e) {
+            ctx.account.offline = e.status === 0;
+            if (e.status === 401) {
+                ctx.account.user = null;
+                await sync.release();
+                toast(t("account.error.expired"), true);
+            } else if (manual) {
+                toast(t(ctx.account.offline ? "account.offline" : "sync.failed"), true);
+            }
+            if (e.status !== 0 && e.status !== 401) console.warn("sync failed:", e.code);
+        }
+        await syncState();
+        if (!idle()) return;
+        if (applied) await ctx.refresh();   // settings may have changed too (language, theme)
+        else ctx.render();
+    }
+    ctx.sync = {
+        now: () => runSync(true),
+        login: account.login,
+        async logout() {
+            await sync.sync().catch(() => {});
+            const pending = await sync.pending();
+            if (pending && !confirm(t("account.logoutPending", pending))) return;
+            try {
+                await account.logout();
+            } catch (e) {
+                if (e.status === 0) return toast(t("account.offline"), true);
+            }
+            await sync.release();
+            ctx.account.user = null;
+            toast(t("account.signedOut"));
+            ctx.render();
+        }
+    };
+    async function initAccount() {
+        const back = account.takeReturn();
+        try {
+            Object.assign(ctx.account, await account.status(), { offline: false });
+        } catch {
+            ctx.account.offline = Boolean((await sync.meta()).owner);
+            return;
+        }
+        if (ctx.account.user) {
+            if (await sync.adopt(String(ctx.account.user.id)) === "replaced") {
+                toast(t("account.replaced"));
+                await ctx.seed();   // the defaults come back (fill-only); the account's own data follows
+            }
+            await runSync();
+        } else if ((await sync.meta()).cursor !== null) {
+            await sync.release();   // the session ended elsewhere: stay local
+        }
+        if (back === "signed_in") toast(t("account.signedIn"));
+        else if (back) toast(t(`account.error.${AUTH_ERRORS.includes(back) ? back : "failed"}`), true);
+        await syncState();
+        if (idle()) await ctx.refresh();
+    }
+
     await ctx.seed();
     await ctx.refresh();
     const quick = () => {
@@ -97,8 +191,12 @@ async function start() {
     quick();
     // Other tabs may have changed the data while this one was hidden.
     addEventListener("visibilitychange", () => {
-        if (!document.hidden && !document.querySelector("dialog[open]")) ctx.refresh();
+        if (!document.hidden && idle()) ctx.refresh().then(() => runSync());
     });
+
+    initAccount().catch(e => console.warn(e));
+    addEventListener("online", () => runSync());
+    setInterval(() => { if (!document.hidden) runSync(); }, SYNC_EVERY);
 
     // Ask the browser not to evict the database under storage pressure.
     navigator.storage?.persist?.();
