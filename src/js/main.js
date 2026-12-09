@@ -22,8 +22,8 @@ import { createTheme } from "./foundation/theme.js";
 import { registerPwa } from "./foundation/pwa.js";
 import { STORES, clean } from "./domain/schema.js";
 import { cleanSettings } from "./services/backup.js";
-import { tracked, createSync } from "./services/sync.js";
-import * as account from "./services/account.js";
+import { tracked, createSync } from "./foundation/sync.js";
+import * as account from "./foundation/account.js";
 
 // Maps, not objects: the URL hash must never reach inherited keys such as "constructor".
 const PAGES = new Map(Object.entries({ dashboard, transactions, shopping, recurring, debts, reports, settings, help }));

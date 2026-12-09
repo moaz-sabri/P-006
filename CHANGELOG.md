@@ -8,12 +8,13 @@
   - العميل: `outbox` في المعاملة نفسها؛ الإعدادات تتزامن (العملة والرصيد الافتتاحي)؛ القيم الافتراضية لا تطغى على الحساب (`seed`).
 - IndexedDB الإصدار 3: مخزنا `outbox` و`sync`.
 ### Changed
+- الدخول والمزامنة من وحدة Foundation `tam-sync` (Standard 2.4.0): حُذفت `services/{sync,account}.js` المكررة؛ المخازن المتزامنة في `app/Config/sync.php`.
 - `frontend` → `full-stack` (Foundation 2.3.0): البناء في `public/`، وقشرة الصفحة `templates/pages/index.twig`.
 - Foundation Standard 2.2.0: `npm run package` يبني زيب النشر.
-### Changed
 - Foundation Standard v2: `src/js/data/` → `src/js/repositories/`, icons → `public/icons/`, translations → `src/i18n/{ar,en}.json` (guide structure in `ui/help-topics.js`).
 - Shared Foundation modules for i18n, theme and the service worker; the notification click handler moved to `src/sw.extra.js`.
 - Docker: `node-006` + `web-006` (nginx) on port 8006.
+
 ## 1.1.0 — 2026-12-01
 - Shopping basket: editable catalog by group, shopping list with optional quantity
 - Buying can record an expense (amount optional)

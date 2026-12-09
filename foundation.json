@@ -1,5 +1,5 @@
 {
-  "standard": "2.3.0",
+  "standard": "2.4.0",
   "id": "006",
   "name": "pocket",
   "title": "Pocket",
@@ -47,5 +47,8 @@
   },
   "gitignore": [
     "/private/"
+  ],
+  "modules": [
+    "tam-sync"
   ]
 }

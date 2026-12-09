@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { openMemory } from "../src/js/repositories/memory.js";
-import { tracked, createSync, CLAIM_AT } from "../src/js/services/sync.js";
+import { tracked, createSync, CLAIM_AT } from "../src/js/foundation/sync.js";
 import { STORES, clean } from "../src/js/domain/schema.js";
 import { cleanSettings } from "../src/js/services/backup.js";
 import { createFinanceService } from "../src/js/services/finance.js";
