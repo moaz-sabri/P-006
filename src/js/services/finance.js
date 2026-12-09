@@ -38,16 +38,17 @@ export function createFinanceService(db) {
             await this.seedCategories(nameOf);
             const [settings] = await db.all("settings");
             if (settings.shopSeeded) return;
-            await db.commit([...shopSeedOps(), { store: "settings", put: { ...settings, shopSeeded: true } }]);
+            // Defaults ({seed: true}) never overwrite the account's copy when synced.
+            await db.commit([...shopSeedOps().map(op => ({ ...op, seed: true })), { store: "settings", put: { ...settings, shopSeeded: true }, seed: true }]);
         },
 
         // Runs once: default categories named in the user's language.
         async seedCategories(nameOf) {
             if ((await db.all("settings")).length) return;
             await db.commit([
-                { store: "settings", put: DEFAULT_SETTINGS },
+                { store: "settings", put: DEFAULT_SETTINGS, seed: true },
                 ...DEFAULT_CATEGORIES.map(([id, type, icon]) =>
-                    ({ store: "categories", put: clean("categories", { id, type, icon, name: nameOf(id), budget: 0 }) }))
+                    ({ store: "categories", put: clean("categories", { id, type, icon, name: nameOf(id), budget: 0 }), seed: true }))
             ]);
         },
 

@@ -1,16 +1,17 @@
 // IndexedDB adapter. Interface: all(store), commit(ops). A commit is atomic.
 import { STORES } from "../domain/schema.js";
 
-const ALL = [...STORES, "settings"];
+// outbox + sync: optional account sync (pending changes, owner and cursor).
+const ALL = [...STORES, "settings", "outbox", "sync"];
 const done = req => new Promise((resolve, reject) => {
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
 });
 
 export async function openIdb(name = "p006") {
-    const req = indexedDB.open(name, 2);
+    const req = indexedDB.open(name, 3);
     // Schema changes: bump the version. Missing stores are created for old and new databases.
-    // (Version 2 added the shopping stores.)
+    // (Version 2 added the shopping stores, 3 the sync stores.)
     req.onupgradeneeded = () => ALL.filter(s => !req.result.objectStoreNames.contains(s))
         .forEach(s => req.result.createObjectStore(s, { keyPath: "id" }));
     const db = await done(req);

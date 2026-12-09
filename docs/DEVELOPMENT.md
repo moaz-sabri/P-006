@@ -6,7 +6,7 @@ npm install
 npm run dev        # بناء + مراقبة + http://127.0.0.1:8006
 npm run check      # معيار Foundation + الترجمات
 npm test           # eslint + node --test
-npm run build      # → dist/
+npm run build      # → public/
 ```
 Docker: `docker compose up -d` → http://127.0.0.1:8006
 
@@ -30,7 +30,7 @@ npm install
 npm run dev        # build + watch + http://127.0.0.1:8006
 npm run check      # Foundation standard + translations
 npm test           # eslint + node --test
-npm run build      # → dist/
+npm run build      # → public/
 ```
 Docker: `docker compose up -d` → http://127.0.0.1:8006
 

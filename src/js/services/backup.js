@@ -13,6 +13,15 @@ const VALID = {
     lastBackup: v => v === "" || isDate(v)
 };
 
+/** Settings from a backup or from the account: only valid values, the rest from the defaults. */
+export function cleanSettings(s = {}) {
+    const settings = { ...DEFAULT_SETTINGS };
+    for (const key of Object.keys(settings)) {
+        if (typeof s[key] === typeof settings[key] && (!VALID[key] || VALID[key](s[key]))) settings[key] = s[key];
+    }
+    return { ...settings, id: "app" };
+}
+
 export const exportJSON = data => JSON.stringify(
     { app: "pocket", version: 1, exportedAt: new Date().toISOString(), ...data }, null, 2);
 
@@ -27,12 +36,7 @@ export async function importJSON(db, text) {
         if (!Array.isArray(records)) throw new Error("invalid backup");
         for (const r of records) ops.push({ store, put: clean(store, r) });
     }
-    const s = file.settings ?? {};
-    const settings = { ...DEFAULT_SETTINGS };
-    for (const key of Object.keys(settings)) {
-        if (typeof s[key] === typeof settings[key] && (!VALID[key] || VALID[key](s[key]))) settings[key] = s[key];
-    }
-    ops.push({ store: "settings", put: { ...settings, id: "app" } });
+    ops.push({ store: "settings", put: cleanSettings(file.settings) });
     await db.commit(ops);
 }
 
