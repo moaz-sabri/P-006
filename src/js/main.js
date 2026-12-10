@@ -139,7 +139,8 @@ async function start() {
         now: () => runSync(true),
         login: account.login,
         async logout() {
-            await sync.sync().catch(() => {});
+            // A failed last sync is not fatal: pending() below still warns about unsent changes.
+            await sync.sync().catch((error) => console.warn("[sync] final sync before logout failed", error));
             const pending = await sync.pending();
             if (pending && !confirm(t("account.logoutPending", pending))) return;
             try {
@@ -209,7 +210,7 @@ async function start() {
 function autoUpdate() {
     const pwa = registerPwa({ onUpdate: update => { if (!document.querySelector("dialog[open]")) update(); } });
     pwa.ready.then(registration => registration && addEventListener("visibilitychange", () => {
-        if (!document.hidden) registration.update().catch(() => {});
+        if (!document.hidden) registration.update().catch(() => {}); // offline: the next visit retries
     }));
 }
 
