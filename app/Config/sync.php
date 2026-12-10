@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// Synced stores for the tam-sync module (Foundation): domain/schema.js STORES + settings
+// Synced stores for the ms-sync module (Foundation): domain/schema.js STORES + settings
 // (currency and opening balance are data, not device preferences). store => largest record in bytes.
 $record = 65536;
 

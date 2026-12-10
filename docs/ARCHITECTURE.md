@@ -10,7 +10,7 @@
 | services | `src/js/services/{finance,backup,demo,shop-defaults}.js` | قواعد العمل، الاستيراد والتصدير، البيانات التجريبية |
 | repositories | `src/js/repositories/{idb,memory}.js` | IndexedDB: `all(store)` و`commit(ops)` ذرّي |
 | services (مزامنة) | `src/js/services/{sync,account}.js` | `tracked()` يسجّل التغييرات في `outbox`؛ `createSync()` يرفع ويسحب؛ `account` = API الخادم والدخول |
-| الخادم | `app/` | Controller → Service → Repository: `AuthService` (TAM)، `SyncService`، `UserRepository`/`RecordRepository` |
+| الخادم | `app/` | Controller → Service → Repository: `AuthService` (MS)، `SyncService`، `UserRepository`/`RecordRepository` |
 | ui | `src/js/ui/*.js`، `ui/pages/*.js` | الصفحات والنماذج؛ الإجراءات الثانوية في `ui/menu.js`؛ الدليل `ui/help-topics.js` |
 
 ## البيانات
@@ -19,8 +19,8 @@ IndexedDB باسم `p006`. المال عدد صحيح بأصغر وحدة، وا
 
 ## المزامنة (اختيارية)
 
-- الدخول: `/auth/login` → TAM → `/auth/callback` → جلسة محلية (`p006_auth`، يوم) + CSRF (`p006_csrf`). التجديد مع TAM كل 900 ثانية بقفل `claimRenewal`.
-- `GET /api/auth/me` (عام): `{enabled, user, limits}`. بلا خادم أو بلا إعدادات TAM يختفي قسم الحساب.
+- الدخول: `/auth/login` → MS → `/auth/callback` → جلسة محلية (`p006_auth`، يوم) + CSRF (`p006_csrf`). التجديد مع MS كل 900 ثانية بقفل `claimRenewal`.
+- `GET /api/auth/me` (عام): `{enabled, user, limits}`. بلا خادم أو بلا إعدادات MS يختفي قسم الحساب.
 - `POST /api/sync` `{since, changes:[{store,id,data|null,at}]}` ← `{changes, conflicts, rejected, cursor, more}`.
 
 ## الإضافات
@@ -31,7 +31,7 @@ Service Worker: النقر على إشعار الاستحقاق يفتح الت�
 
 ### Architecture
 
-Local-first front end: vanilla ES modules, Bootstrap 5.3 (Sass), IndexedDB. Optional PHP server (Foundation full-stack) for TAM sign-in and sync; the app never waits for it.
+Local-first front end: vanilla ES modules, Bootstrap 5.3 (Sass), IndexedDB. Optional PHP server (Foundation full-stack) for MS sign-in and sync; the app never waits for it.
 
 ```
 src/js/ui/            pages, components, forms; help-topics.js = guide structure

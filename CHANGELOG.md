@@ -3,12 +3,12 @@
 
 ## [Unreleased]
 ### Added
-- حساب اختياري عبر TAM للمزامنة بين الأجهزة (نموذج P-005): التطبيق يعمل كاملاً بلا حساب كما كان.
+- حساب اختياري عبر MS للمزامنة بين الأجهزة (نموذج P-005): التطبيق يعمل كاملاً بلا حساب كما كان.
   - الخادم: `AuthService`، `SyncService` (آخر تعديل يفوز)، `PlanLimits` (records: 5000 / 50000 / بلا حد)، جدولا `users` و`records`.
   - العميل: `outbox` في المعاملة نفسها؛ الإعدادات تتزامن (العملة والرصيد الافتتاحي)؛ القيم الافتراضية لا تطغى على الحساب (`seed`).
 - IndexedDB الإصدار 3: مخزنا `outbox` و`sync`.
 ### Changed
-- الدخول والمزامنة من وحدة Foundation `tam-sync` (Standard 2.4.0): حُذفت `services/{sync,account}.js` المكررة؛ المخازن المتزامنة في `app/Config/sync.php`.
+- الدخول والمزامنة من وحدة Foundation `ms-sync` (Standard 2.4.0): حُذفت `services/{sync,account}.js` المكررة؛ المخازن المتزامنة في `app/Config/sync.php`.
 - `frontend` → `full-stack` (Foundation 2.3.0): البناء في `public/`، وقشرة الصفحة `templates/pages/index.twig`.
 - Foundation Standard 2.2.0: `npm run package` يبني زيب النشر.
 - Foundation Standard v2: `src/js/data/` → `src/js/repositories/`, icons → `public/icons/`, translations → `src/i18n/{ar,en}.json` (guide structure in `ui/help-topics.js`).
